@@ -41,6 +41,21 @@ function renderBatches(batches, stats) {
   }
 }
 
+// One sentence under the hero, written from the live records; hidden when they are empty
+function renderHeroFact(stats, batches) {
+  const p = document.querySelector('.hero__fact');
+  const students = Number(stats?.students) || 0;
+  const placed = Number(stats?.placed) || 0;
+  const companies = Number(stats?.companies) || 0;
+  if (!students) return p.remove();
+  const num = (n) => el('strong', '', String(n));
+  const parts = [num(students), batches.length ? ` students have trained in ${batches.length === 1 ? 'one batch' : `${batches.length} batches`}` : ' students have trained with HOPE'];
+  if (placed) parts.push(', and ', num(placed), ' are placed or working');
+  if (placed && companies) parts.push(' at ', num(companies), companies === 1 ? ' company' : ' companies');
+  p.replaceChildren(...parts.map((x) => (typeof x === 'string' ? document.createTextNode(x) : x)), '.');
+  p.classList.remove('is-pending');
+}
+
 function renderPlacements(featured) {
   const wall = document.querySelector('.placements__wall');
   if (!featured.length) {
@@ -98,6 +113,7 @@ async function buildPage() {
   renderPlacements(featured);
   renderTeam(team);
   renderStats(numbers);
+  renderHeroFact(numbers, batches);
   renderMentors(mentors);
   setupEventDeck(events);
   renderCompanies(companies);

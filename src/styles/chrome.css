@@ -43,7 +43,7 @@
 }
 .site-head__sub {
   display: none;
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: var(--ink-3);
   line-height: 1.2;
 }

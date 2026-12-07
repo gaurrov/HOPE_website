@@ -109,8 +109,11 @@ function show(next) {
   view = next;
   crumbs();
   if (view.level === 'globe') {
+    if (!data.cities.length) {
+      body.replaceChildren(el('p', 'empty', 'Companies will appear here once admins add them with a location.'));
+      return;
+    }
     const out = [el('h2', 'gpanel__title', 'Companies')];
-    if (!data.cities.length) out.push(el('p', 'gpanel__note', 'Companies will appear here once admins add them with a location.'));
     for (const city of data.cities) {
       const box = el('section', 'gcity');
       const head = el('button', 'gcity__head');
@@ -196,7 +199,7 @@ async function start() {
     stage.hidden = true;
     document.querySelector('.globe__readout').hidden = true;
     document.querySelector('.globe-page__body').classList.add('is-single');
-    document.querySelector('.globe__lead').textContent = 'Companies where HOPE students work will be shown here once they are added.';
+    document.querySelector('.globe__lead').hidden = true;
     return;
   }
 

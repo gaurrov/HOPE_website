@@ -47,9 +47,39 @@ main > .hero {
   gap: var(--s-7);
   align-items: center;
 }
+.hero__text .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.hero__text .eyebrow::before {
+  content: '';
+  width: var(--s-7);
+  height: 3px;
+  background: var(--accent);
+}
 .hero__text h1 {
   margin-bottom: var(--s-5);
-  font-size: clamp(2.25rem, 1.4rem + 2.8vw, 3.5rem);
+  font-size: clamp(2.5rem, 1.2rem + 4.6vw, 4.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+/* A single sentence of fact, set large and written from the records */
+.hero__fact {
+  max-width: 36em;
+  box-sizing: content-box;
+  min-height: 5em;
+  margin-top: var(--s-8);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--rule-strong);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: clamp(1.375rem, 1rem + 1.7vw, 2.25rem);
+  line-height: 1.25;
+}
+.hero__fact strong {
+  color: var(--accent);
+  font-variant-numeric: lining-nums;
 }
 .hero__actions {
   display: flex;
@@ -59,16 +89,24 @@ main > .hero {
 }
 .hero__photo {
   aspect-ratio: 4 / 3;
+  max-height: 620px;
   border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
 }
 @media (min-width: 900px) {
+  .hero__fact {
+    min-height: 2.5em;
+  }
   main > .hero {
     padding-block: var(--s-9);
   }
   .hero__inner {
     grid-template-columns: 7fr 5fr;
     gap: var(--s-8);
+    align-items: end;
+  }
+  .hero__photo {
+    aspect-ratio: 4 / 5;
   }
 }
 
@@ -247,6 +285,9 @@ main > .hero {
 .team__grid {
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 }
+.mentors__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .placement,
 .mentor,
 .member {
@@ -299,9 +340,11 @@ main > .hero {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     min-height: 640px;
   }
-  .mentors__grid,
   .team__grid {
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+  .mentors__grid {
+    grid-template-columns: repeat(auto-fit, minmax(max(200px, calc((100% - 3 * var(--s-5)) / 4)), 1fr));
   }
 }
 
@@ -339,6 +382,12 @@ main > .hero {
   margin-bottom: var(--s-4);
   color: var(--ink-3);
   font-size: 1rem;
+}
+.events--single .events__head {
+  margin-bottom: var(--s-2);
+}
+.events--single .events__next {
+  max-width: 56ch;
 }
 .deck__track:empty {
   min-height: 440px;
@@ -398,7 +447,7 @@ main > .hero {
   line-height: 1.1;
 }
 .deck__month {
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 .deck__title {

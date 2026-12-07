@@ -40,7 +40,7 @@ function showTab(name) {
 function notFound(batches) {
   title.textContent = 'No batch here';
   document.title = 'Batch not found | HOPE';
-  dates.textContent = 'There is no HOPE batch at this address. Pick one of the batches below.';
+  dates.textContent = batches.length ? 'There is no HOPE batch at this address. Pick one of the batches below.' : '';
   document.querySelector('.stats').hidden = true;
   desc.textContent = '';
   document.querySelector('.batch-body').hidden = true;
@@ -60,7 +60,6 @@ async function start() {
     desc.textContent = batch.description || '';
   }
   if (!batch && !others.length) {
-    dates.textContent = 'Batches will appear here once they are added.';
     document.querySelector('.page__title').after(emptyState('Batches will appear here once they are added.'));
   }
   document.querySelectorAll('.is-pending').forEach((n) => n.classList.remove('is-pending'));
@@ -83,7 +82,6 @@ async function start() {
     showTab(to.dataset.tab);
   });
 
-  const browser = peopleBrowser(panels.students, { emptyText: 'Students for this batch will be listed here soon.' });
   document.querySelectorAll('[data-stat]').forEach((dd) => (dd.textContent = '...'));
   const [students, projects] = await Promise.all([withTimeout(getStudents(batch.id), []), withTimeout(getProjects(batch.id), [])]);
   const placed = students.filter((s) => s.company);
@@ -93,13 +91,16 @@ async function start() {
   setStat('top', top || null);
   setStat('projects', projects.length);
 
-  browser.set(students, projects);
+  // With no students there is nothing to search: one sentence, no controls above it
+  const browser = students.length ? peopleBrowser(panels.students, { emptyText: '' }) : null;
+  if (browser) browser.set(students, projects);
+  else panels.students.replaceChildren(emptyState('Students for this batch will be listed here soon.'));
   const openById = (id) => {
     const s = students.find((x) => x.id === id);
-    if (s) browser.open(s);
+    if (s) browser?.open(s);
   };
   projectCards(panels.projects, projects, openById);
-  placementsBoard(panels.placements, students, (s) => browser.open(s));
+  placementsBoard(panels.placements, students, (s) => browser?.open(s));
   showTab(['projects', 'placements'].includes(params.get('tab')) ? params.get('tab') : 'students');
   showOthers();
 }

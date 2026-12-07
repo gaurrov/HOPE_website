@@ -22,13 +22,31 @@ export function withTimeout(promise, fallback, ms = 2500) {
 
 // Stand-in photos from public/photos for sample rows, until the college's real photos arrive.
 // Only rows flagged is_sample get one, so a real record never shows a stock image.
-const standIn = (kind, count, n) => `/photos/${kind}-${String((n % count) + 1).padStart(2, '0')}.jpg`;
-const withStandIns = (rows, field, kind, count, pick = (_, i) => i) =>
-  rows.map((r, i) => (r.is_sample && !r[field] ? { ...r, [field]: standIn(kind, count, pick(r, i)) } : r));
-
-// Students are picked by id so one person keeps the same face on every page
+// Within one list no photo is used twice: a row takes its preferred picture (so a person keeps the
+// same face where possible) or the next free one, and once the pool is used up the rest show initials.
+const POOLS = {
+  student: [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `student-${String(n).padStart(2, '0')}`),
+  mentor: ['mentor-01', 'mentor-02', 'mentor-03'],
+  event: ['gallery-02', 'gallery-07', 'gallery-12', 'gallery-11', 'gallery-10', 'gallery-04', 'event-01'],
+  project: ['project-02', 'project-04', 'gallery-06', 'gallery-08', 'gallery-01'],
+};
 const hash = (text) => [...String(text)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 0);
-const studentPhotos = (rows) => withStandIns(rows, 'photo_path', 'student', 12, (s) => hash(s.id));
+
+function withStandIns(rows, field, kind) {
+  const pool = POOLS[kind];
+  const taken = new Set();
+  const given = new Map();
+  rows.forEach((r, i) => {
+    if (!r.is_sample || r[field] || taken.size >= pool.length) return;
+    let at = hash(r.id ?? i) % pool.length;
+    while (taken.has(at)) at = (at + 1) % pool.length;
+    taken.add(at);
+    given.set(r, `/photos/${pool[at]}.jpg`);
+  });
+  return rows.map((r) => (given.has(r) ? { ...r, [field]: given.get(r) } : r));
+}
+
+const studentPhotos = (rows) => withStandIns(rows, 'photo_path', 'student');
 
 const STUDENT_COLUMNS =
   'id, full_name, photo_path, is_sample, employment, company, package_lpa, skills, certifications, is_alumni, is_featured, batch:batches(id, slug, name)';
@@ -78,7 +96,7 @@ export async function getProjects(batchId) {
     .order('is_featured', { ascending: false })
     .order('title');
   if (q && batchId) q = q.eq('batch_id', batchId);
-  const rows = withStandIns(await run(q), 'image_path', 'project', 4);
+  const rows = withStandIns(await run(q), 'image_path', 'project');
   return rows.map((p) => ({
     ...p,
     members: (p.members || []).map((m) => ({ ...m, student: m.student && studentPhotos([m.student])[0] })),
@@ -96,7 +114,6 @@ export const getMentors = async () =>
     await run(supabase?.from('mentors').select('id, full_name, role, department, teaches, photo_path, is_sample').order('sort_order').order('full_name')),
     'photo_path',
     'mentor',
-    3,
   );
 
 export const getEvents = async () =>
@@ -104,7 +121,6 @@ export const getEvents = async () =>
     await run(supabase?.from('events').select('id, title, starts_at, ends_at, venue, summary, description, poster_path, register_url, is_sample').order('starts_at')),
     'poster_path',
     'event',
-    5,
   );
 
 // Companies where students and alumni are placed or working, most common first

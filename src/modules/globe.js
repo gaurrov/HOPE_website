@@ -385,7 +385,7 @@ export function createGlobe(stage, { cities, lite, onChange, onStudent, label })
     const vHalf = Math.tan((FOV / 2) * DEG);
     halfTan = Math.min(vHalf, vHalf * camera.aspect);
     const old = fitZ;
-    fitZ = (R * 1.62) / halfTan; // globe plus HUD rings fill the smaller side
+    fitZ = (R * 1.54) / halfTan; // globe plus HUD rings fill the smaller side
     targetZ = state.level === 'globe' ? fitZ : targetZ * (fitZ / old);
     if (!camera.position.z) camera.position.z = fitZ * 1.8;
   }

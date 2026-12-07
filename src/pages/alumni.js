@@ -1,6 +1,7 @@
 import { initInner, renderChips } from './inner.js';
 import { getAlumni, getProjects, formatPackage, withTimeout } from '../lib/data.js';
 import { peopleBrowser } from '../lib/people.js';
+import { emptyState } from '../lib/render.js';
 
 const chipsBox = document.querySelector('.chips');
 const box = document.querySelector('.alumni-browser');
@@ -41,6 +42,12 @@ function renderStats(alumni) {
 
 async function start() {
   const [alumni, projects] = await Promise.all([withTimeout(getAlumni(), []), withTimeout(getProjects(), [])]);
+  if (!alumni.length) {
+    // Nothing to search or filter: one sentence instead of controls above an empty list
+    chipsBox.hidden = true;
+    box.replaceChildren(emptyState('Alumni will be listed here as batches graduate.'));
+    return;
+  }
   renderStats(alumni);
   const browser = peopleBrowser(box, { showBatch: true, emptyText: 'Alumni will be listed here as batches graduate.' });
 

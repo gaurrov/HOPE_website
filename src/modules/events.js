@@ -117,12 +117,18 @@ export function setupEventDeck(events) {
   };
   tabs.forEach((t) => (t.querySelector('.events__count').textContent = lists[t.dataset.list].length));
   // Nothing scheduled but a history exists: lead with the past events and say so, instead of an empty first tab
+  // A single list needs no tab pair: the heading carries a plain sentence instead
   const pastOnly = !lists.upcoming.length && lists.past.length > 0;
-  if (pastOnly) {
-    tabs.find((t) => t.dataset.list === 'upcoming').hidden = true;
-    next.hidden = false;
-    next.textContent = 'No events are scheduled right now. New sessions and contests appear here as soon as they are announced.';
+  const none = !events.length;
+  if (pastOnly || none) {
+    section.querySelector('.events__tabs').hidden = true;
+    section.classList.add('events--single');
   }
+  if (pastOnly) {
+    next.hidden = false;
+    next.textContent = 'No events are scheduled at the moment. These are the most recent sessions; new ones appear here as soon as they are announced.';
+  }
+  if (none) section.querySelectorAll('.deck__controls').forEach((n) => (n.hidden = true));
 
   function show(name, animate) {
     tabs.forEach((t) => {
@@ -137,7 +143,7 @@ export function setupEventDeck(events) {
       : [el('li', 'deck__item deck__item--empty', null)];
     if (!list.length) {
       items[0].append(
-        emptyState(name === 'past' ? 'Past events will be collected here.' : 'No events are scheduled right now. New sessions and contests show up here as soon as they are announced.'),
+        emptyState(name === 'past' ? 'Past events will be collected here.' : 'No events are scheduled at the moment. New sessions and contests show up here as soon as they are announced.'),
       );
     }
     track.replaceChildren(...items);

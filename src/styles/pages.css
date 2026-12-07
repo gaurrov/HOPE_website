@@ -5,15 +5,33 @@
   margin: 0 auto;
   width: 100%;
   /* Data fills in after load; keeping the footer below the first screen stops it jumping up */
-  min-height: 100svh;
+  min-height: 70svh;
   padding: var(--s-8) var(--gutter) var(--s-9);
 }
 .is-pending {
   visibility: hidden;
 }
+.page__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.page__eyebrow::before {
+  content: '';
+  width: var(--s-7);
+  height: 3px;
+  background: var(--accent);
+}
 .page__title {
   margin-bottom: var(--s-4);
   min-height: 1.1em;
+  font-size: clamp(2.5rem, 1.2rem + 4.6vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
 }
 .page__lead {
   max-width: 56ch;
@@ -83,10 +101,73 @@
   color: var(--accent);
   font-weight: 600;
 }
-@media (min-width: 720px) {
-  .bcards--all {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* /batches/: a numbered, ruled list like the programme on the home page */
+.bcards--all {
+  gap: 0;
+  counter-reset: batch;
+  border-top: 1px solid var(--rule-strong);
+}
+.bcards--all .bcard {
+  counter-increment: batch;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: var(--s-3);
+  padding: var(--s-6) var(--s-2);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  transition: background-color var(--dur) var(--ease);
+}
+.bcards--all .bcard:hover {
+  background: var(--accent-tint);
+}
+.bcards--all .bcard::before {
+  content: counter(batch, decimal-leading-zero);
+  grid-row: 1 / span 5;
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.bcards--all .bcard > * {
+  grid-column: 2;
+}
+.bcards--all .bcard__name {
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+}
+@media (min-width: 900px) {
+  .bcards--all .bcard {
+    grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.3fr) minmax(180px, auto);
+    column-gap: var(--s-6);
+    grid-template-areas: 'no name desc meta' 'no dates desc go';
+    grid-template-rows: auto 1fr;
+    align-items: start;
   }
+  .bcards--all .bcard::before {
+    grid-area: no;
+  }
+  .bcards--all .bcard__name {
+    grid-area: name;
+  }
+  .bcards--all .bcard__dates {
+    grid-area: dates;
+  }
+  .bcards--all .bcard__desc {
+    grid-area: desc;
+    grid-row: 1 / span 2;
+  }
+  .bcards--all .bcard__meta {
+    grid-area: meta;
+  }
+  .bcards--all .bcard__go {
+    grid-area: go;
+    margin-top: 0;
+  }
+}
+.bcards--all .empty {
+  margin-top: var(--s-5);
 }
 
 /* ---------- Batch page ---------- */
@@ -295,14 +376,14 @@
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 .person__badge {
   bottom: var(--s-2);
 }
 .person__star {
-  bottom: calc(var(--s-2) + 32px);
+  bottom: calc(var(--s-2) + 38px);
 }
 .tags--small {
   margin-top: var(--s-1);
@@ -409,7 +490,7 @@
   align-items: center;
   gap: var(--s-2);
   color: var(--ink-3);
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 .project__featured {
   padding: 2px 8px;
@@ -441,12 +522,12 @@
 .project__avatar {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: var(--surface-2);
   color: var(--ink-2);
-  font-size: 0.75rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 .project__links {
@@ -610,4 +691,11 @@
     margin: auto 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
+}
+
+/* The ruled batch list draws its own top rule, so the lead doesn't add a second one */
+.page__lead:has(+ .bcards--all) {
+  margin-bottom: var(--s-6);
+  padding-bottom: 0;
+  border-bottom: 0;
 }

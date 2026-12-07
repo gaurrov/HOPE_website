@@ -4,13 +4,17 @@
   max-width: var(--w-wide);
   margin: 0 auto;
   width: 100%;
-  min-height: 100svh;
   padding: var(--s-8) var(--gutter) var(--s-9);
 }
 .globe-page__head {
   display: grid;
   gap: var(--s-4);
   margin-bottom: var(--s-7);
+}
+.globe__title {
+  font-size: clamp(2.5rem, 1.2rem + 4.6vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
 }
 .globe__lead {
   max-width: 56ch;
@@ -106,10 +110,13 @@
   }
   .globe-page__body {
     grid-template-columns: minmax(0, 1fr) 380px;
-    align-items: start;
+  }
+  .globe-page__body {
+    --stage-h: clamp(480px, calc(100svh - 120px), 720px);
+    align-items: stretch;
   }
   .globe {
-    height: clamp(420px, 70vh, 640px);
+    height: var(--stage-h);
   }
 }
 
@@ -230,14 +237,45 @@ button.gl:focus-visible .gl__text {
   background: var(--surface);
   outline: none;
 }
+/* Panel and stage share one height; the list scrolls inside, snapping to whole city blocks */
+.gpanel__body {
+  scroll-snap-type: y proximity;
+}
+.gpanel__trail:empty {
+  display: none;
+}
+.gpanel__title,
+.gcity,
+.gmissing {
+  scroll-snap-align: start;
+}
 @media (min-width: 900px) {
   .gpanel {
+    display: flex;
+    flex-direction: column;
+    height: var(--stage-h);
     min-height: 0;
-    position: sticky;
-    top: 80px;
-    max-height: calc(100vh - 104px);
-    overflow-y: auto;
+    padding-bottom: 0;
   }
+  .gpanel__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-inline: calc(var(--s-5) * -1);
+    padding: 0 var(--s-5) var(--s-5);
+    overflow-y: auto;
+    border-top: 1px solid var(--rule);
+    scroll-padding-top: var(--s-2);
+  }
+  .gpanel__trail {
+    flex: none;
+  }
+}
+.globe-page__body.is-single .gpanel {
+  height: auto;
+  min-height: 0;
+}
+.globe-page__body.is-single .gpanel__trail {
+  display: none;
 }
 .gpanel__trail {
   display: flex;

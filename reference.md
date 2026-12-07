@@ -5,16 +5,19 @@ website should look, move and scroll. It has two halves:
 
 1. **Teardown** of the reference site, https://devfest.gdgchennai.in/, captured on 2026-10-21
    in a 1440×900 Chromium viewport. Screenshots are in `reference/screenshots/`.
-2. **HOPE design system**: the tokens, components and motion rules derived from that teardown.
-   When you build a new page or section, follow part 2. Use part 1 when you need to know why
-   a rule exists.
+2. **HOPE design system**: the light, institutional design the site uses today.
+   When you build a new page or section, follow part 2. Part 1 is history only.
 
 Notation in part 1: **Observed** means I saw it in the live DOM or a screenshot. **Inferred** means
 it's a reasonable reading of the evidence that I didn't confirm in source.
 
 ---
 
-## Part 1: Teardown of devfest.gdgchennai.in
+## Part 1: Teardown of devfest.gdgchennai.in (historical)
+
+> Historical. This teardown inspired the earlier dark, motion-heavy build. Its scroll choreography, pinned scenes,
+> smooth-scroll library, glow and glyph treatments no longer apply: the site is now a calm light design (see Part 2).
+> Keep it for context, do not copy rules from it.
 
 ### 1.1 Stack
 
@@ -111,163 +114,86 @@ it's a reasonable reading of the evidence that I didn't confirm in source.
 
 ---
 
-## Part 2: HOPE design system
+## Part 2: HOPE design system (current)
 
 ### 2.1 Concept
 
-HOPE is a programming training house, so the site looks like **a code editor in dark mode**: one coding
-typeface, a midnight navy page, near-white text. The brand glyphs are programming punctuation: `{ } ; </> => ( ) #`.
+HOPE is a programme of an engineering college, so the site reads like an institution, not a developer toy: warm paper
+background, confident serif headings, one navy accent, thin rules, real photographs, and plain sentences. Structure comes
+from a shared editorial grid (a narrow left label column and a wide right column, separated by hairlines), not from boxes,
+shadows or decoration. The only motion is a short fade-in as sections scroll into view.
 
-The interface uses a **neon multi-colour theme**: four brand colours (cyan, rose, amber, emerald) plus indigo and
-purple accents, a gradient wordmark, soft glows, and a faint grid with coloured light behind the page. Photos are
-in full colour and gain contrast and saturation when pointed at. The hero ring stays greyscale.
+Never: gradients, glows, backdrop blur, gradient text, glassmorphism, emoji, monospace, floating stickers, pinned scenes,
+tilt effects, count-ups or a loading screen.
 
 ### 2.2 Colour tokens (`src/styles/tokens.css`)
 
-| Token | Value | Role |
+One accent (navy), neutrals and one error colour. No other hue on public pages.
+
+| Token | Value | Use |
 |---|---|---|
-| `--paper` / `--bg` | `#070B16` | Page background, everywhere |
-| `--ink` / `--fg` | `#F8FAFC` | Text and outlines |
-| `--mist` | `#0F172A` | Placeholder frames, quiet surfaces |
-| `--grey` | `#94A3B8` | Secondary glyphs, glitch ghost |
-| `--muted` | `#94A3B8` | Secondary text |
-| `--line` | white at 9% | Hairlines, tracks, tag borders |
-| `--on-photo` | `#FFFFFF` | Text on a photo, always over a `.frame--shade` gradient |
-| `--h` `--o` `--p` `--e` | `#38BDF8` `#F43F5E` `#FBBF24` `#34D399` | Brand colours: cyan, rose, amber, emerald |
-| `--accent-purple` `--accent-blue` `--accent-indigo` | `#A855F7` `#3B82F6` `#6366F1` | Extra glow accents |
-| `--hope-gradient` | cyan to indigo, purple, rose and amber | Wordmark and gradient text |
-| `--chrome` `--chrome-pill` `--chrome-stops` | gradients | Hero letters, button hover, ring borders |
+| `--paper` | `#FAFAF8` | page background |
+| `--surface` | `#FFFFFF` | header, cards, inputs, dialogs |
+| `--surface-2` | `#F2F2EE` | alternate band, placeholders |
+| `--ink` / `--ink-2` / `--ink-3` | `#16181D` / `#3D424C` / `#5A6070` | headings / body / meta (never lighter than `--ink-3`) |
+| `--rule` / `--rule-strong` | `#DADBD4` / `#B4B6AD` | hairlines and card borders / input borders |
+| `--accent` / `--accent-hover` / `--accent-tint` | `#1F3A68` / `#162B4F` / `#E9EEF7` | links, primary buttons, current nav, focus, selected chip and tab |
+| `--on-accent`, `--on-accent-2` | `#FFFFFF`, `#C9D3E6` | text on the navy footer |
+| `--error` | `#B3261E` | errors only |
+| `--scrim`, `--shadow-pop` | | drawer and dialog backdrop and the one allowed shadow |
 
-The names describe roles: `--ink` is whatever draws text and outlines and `--paper` is the page. Use the tokens in
-new work. The Three.js globe reads them too, through `tokenColor()` and `shaderColor()` in `src/modules/globe.js`.
-
-Rules:
-- Keep to this palette; don't add new hues. Glows should be soft and sit behind content, not over text.
-- Buttons are ring-outlined pills that fill with `--chrome-pill` and dark text on hover.
-- Panels and cards separate from the page with a light border and shadow.
-- Blend modes that add light (`screen`) replace ones that darken (`multiply`), e.g. the glitch ghosts.
-- Photos: full colour by default, slightly more contrast and saturation on hover or focus of their card.
-
-Placeholder photos live in `public/photos`. Design slots (gallery, tracks, lab, batch panels) are named in
-`src/photos.js` and can be replaced from the admin area. Student, mentor, event and project stand-ins are added in
-`src/lib/data.js` only to rows flagged `is_sample`, so they disappear once real records replace the sample data.
+The admin area uses a clearly labelled compatibility block of legacy names (`--bg`, `--fg`, `--mist`, ...). Do not use them in public CSS.
 
 ### 2.3 Typography
 
-**Space Grotesk** (`--font-display`, 400–700) for the wordmark and all `h1`–`h3` headings; **IBM Plex Mono**
-(`--font-mono`, 400–700, true italics) for body, UI, numbers and the terminal. An all-monospace site (JetBrains Mono,
-Geist Mono) read as the default "AI-built dev site" look; a quirky grotesk for headings over a code-like body keeps
-the programming feel without it. Neither font has coding ligatures, and CSS weights above 700 (720, 750, 800 in the
-scale below) render at 700.
+Self-hosted in `public/fonts/` (latin subset, `font-display: swap`, metric-matched fallbacks): Source Serif 4 (400, 600) for
+headings, numerals and the wordmark; Source Sans 3 (400, 600) for everything else. No monospace. Sentence case, no uppercase,
+no italics (use weight 600 for emphasis).
 
-Type scale, fluid with `clamp()`:
-
-| Step | Size | Weight | Use |
-|---|---|---|---|
-| `--step-hero` | clamp(5rem, 22vw, 18rem) | 800 | Wordmark |
-| `--step-display` | clamp(2.6rem, 7.5vw, 7rem) | 720 | Section statements and pinned headings |
-| `--step-h2` | clamp(2rem, 4.2vw, 3.75rem) | 720 | Card and panel titles |
-| `--step-lead` | clamp(1.05rem, 1.4vw, 1.3rem) | 500–600 | Lead paragraphs |
-| `--step-body` | 1rem | 400 | Body (monospace runs wide, so it is a step smaller than a sans body) |
-| `--step-small` | 0.875rem | 500 | Meta, footer |
-
-- Sentence case everywhere. No all-caps labels, no letter-spaced eyebrows.
-- Monospace is wide: keep leads to about 50ch and statements to about 17ch.
-- To try other faces, change `--font-display` / `--font-mono` in `tokens.css` and the Google Fonts link in all six
-  HTML files (including `hope-hq/`).
+- Body 17px, never below 16px for paragraphs, list text, labels and inputs; meta and tags may go to 14px, nothing smaller.
+- H1: serif 600, `clamp(2.5rem, 1.2rem + 4.6vw, 4.75rem)`, line height 1.04, letter spacing -0.02em. H2: `clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem)`. H3 22px.
+- Eyebrow: sans 600, accent, preceded by a 48px by 3px accent bar on the hero and inner-page titles.
+- Numerals (stats, track numbers, package) are serif with lining tabular figures.
 
 ### 2.4 Components
 
-| Component | Spec |
-|---|---|
-| **Outline sticker** (`.wordmark--3d`, `.glyph--3d`) | White fill, `-webkit-text-stroke: 0.03em` black, five stacked black `text-shadow`s for the extrusion, plus one soft shadow. Same look as the loader. |
-| **Button** (`.btn`) | Pill. White fill, 1.5px black border, faint shadow. Inverts to black with white text on hover. The label names the action, such as "See HOPE Elite". |
-| **Icon button** (`.icon-btn`) | 44×44 rounded square (menu) or 52px circle (prev/next, socials) with the same border and glow. |
-| **Photo frame** (`[data-photo]`) | Every image slot on the site. With no photo, it renders a light tinted placeholder that shows the slot name; with a photo, it renders an `<img>`. See "Adding photos" in `README.md`. |
-| **Parallelogram card** (`.track`) | Full-bleed photo cut with `clip-path` to a 12% skew, 2.5vw apart. Bottom shade; white title and copy bottom-left. Swings in 3D as it crosses the screen. |
-| **Diagonal split** (`.split`) | Two photo panels cut at 60%→40% with an 8px gap. Left content top-left; right content bottom-right and right-aligned. |
-| **Mentor card** (`.mentor`) | 4:5 portrait frame, name, "role, department", and topic tags with token-colour borders. Rendered from the `mentors` table. Mentors are assigned by the college, so there is never an apply action. |
-| **Progress bar** | Fixed bottom centre, 40vw wide, 3px tall, with an H→O→P→E gradient fill tied to scroll. |
-| **Menu overlay** | Full-screen white layer revealed with a clip-path circle from the menu button. |
+- **Buttons:** `.btn` accent fill, `.btn--ghost` 1px accent outline; 44px minimum height, 4px radius, no movement or glow.
+- **Header:** sticky white bar with a bottom rule, serif wordmark, four links (Home, Batches, Companies, Alumni), current page marked with `aria-current` and an accent underline. Below 768px it becomes a menu button opening a right-hand drawer (focus trap, Esc, inert page). All header, drawer and footer markup lives in `partials/` and is injected by the `hope-partials` Vite plugin: edit once.
+- **Footer:** navy block with four columns and the reduced-motion toggle.
+- **Chips and tabs:** text tabs with a 2px accent underline; chips with `--accent-tint` fill when selected.
+- **Cards:** white, 1px rule, 4px radius, border turns accent on hover. Use sparingly: prefer ruled lists.
+- **Ruled lists:** the numbered programme list on the home page and the `/batches/` list share one pattern: serif accent number, serif title, text, hairline between rows, row tint on hover.
+- **Stats:** `dl.stats`, serif numeral over a sans label, 1px top rule, no boxes.
+- **Empty states:** one `.empty` sentence in a dashed box. Say what will appear and when. Never repeat the sentence, and hide search, filters and tabs that would sit above nothing.
+- **Dialogs:** `dialog.event-panel` (events and student profiles): white, 8px radius, `--shadow-pop`; a bottom sheet below 560px.
 
-### 2.5 Page choreography (home)
+### 2.5 Page layouts
 
-| Reference beat | HOPE version | Module |
-|---|---|---|
-| Boot gate | **Glitch loader**, no buttons and no tagline: only the **HOPE** wordmark glitches (colour-split ghosts, a band that tears sideways, letters flickering into code characters). Under it a **boot log** types `$ hope boot --prod` and prints the load as a terminal: `dns`, `tls` and `api gateway` lines from the real host and protocol, then one `GET` line per real home-page data request with its status, row count and time (a request slower than 2.5 s shows `504 gateway timeout`), then `assets` and `render`, and a text progress bar. It locks on `HTTP/2 200 OK  HOPE is live` once the page has loaded and the log has caught up: at least 3 s, at most 5 s. Then the zoom starts. | `intro.js`, `bootlog.js` |
-| Logo mask → tunnel | Letters fill with gallery photos and the camera **zooms through the counter of the O** into a **photo corridor**, the same flow as the reference: 10 gallery photos line the left and right walls (alternating sides, turned 18° to face the centre line). The camera flies forward at a steady pace, so each photo **pops up** as a small thumbnail near the vanishing point (fading and growing in), gets bigger as it approaches and slides off to its own side as it passes. Photos never sit on the centre line, so they never stack. White **speed lines** streak out from the centre behind them. Tune `TUNNEL_PHOTOS`, `SPACING`, `FLIGHT` and the fade distances at the top of `intro.js` | `intro.js` |
-| Hero ring | Black hero with no buttons: a curved cylinder of gallery photos rotating behind the sticker wordmark, standing on a **dark mirror floor**. Each panel has a flipped twin beneath it (30% opacity, 1px blur, masked out halfway down), a steel edge, and a **band of light** that slides across it as it turns past the front. The wordmark letters have a **chrome face** (`--chrome`) over their white outline and extrusion. On scroll the ring **tilts back** (rotateX) and the four letters **scatter in 3D**, each on its own path. Keep the metal subtle: grey steel, never shiny colour. Buttons share it through brushed-steel edges (`--chrome-stops`) and a steel fill on hover (`--chrome-pill`). | `hero.js` |
-| Statement + 3D shapes | "Learn to code the way engineers do…": words **flip up** out of their lines (rotateX from −80°). Sticker glyphs float at different depths: near ones big, fast and spinning, far ones small, slow and blurred. Each also bobs gently on its own. | `scenes.js` |
-| About horizontal | **Tracks**: pinned horizontal strip. Cards **swing round a curve** (rotateY −38° → 0° → 38°, pushed back in z at the edges) so the strip echoes the hero ring. | `scenes.js` |
-| Warp | **Events deck**: one section, no title-only screen. Coming up / Past tabs with counts, a live countdown to the next event, and a drag/swipe card deck. Cards tilt toward the cursor, and clicking one opens a side panel with Register and Add to calendar (.ics). A cursor-reactive glyph field sits behind it all. | `events.js`, `glyphfield.js` |
-| Vibe heading + split | "Two batches. One lab." rides across the screen **on a wave** (each letter on a sine curve). Then the split slides together: **HOPE Elite** on the left, **HOPE Batch 2** on the right, each with live student and placement counts and a link to its batch page. | `scenes.js` |
-| Sponsors / partners | **Top placements** wall (portraits dealt in from depth; details slide up on hover; the first card leads at double size), **Meet the mentors**, **The HOPE team** (admins who chose to appear), then a strip of companies | `scenes.js` + CSS |
-| Footer | "See you in the lab", glow CTAs, sticker wordmark, socials, lite toggle | static |
+- **Home:** hero (eyebrow, big serif H1, lead, two actions, 4:5 photo, then one sentence of fact written from the live records), numbers band, about statement, numbered programme, batches, top placements, events (scroll-snap row; with only past events the tab pair is replaced by a sentence), mentors (four across, filling the container), team, company list, FAQ. Editorial sections use a 3/9 column split with the label left.
+- **`/batches/`:** page header (eyebrow, H1, lead) then a numbered ruled list of batches: name and dates, description, counts and an open link on one row from 900px.
+- **`/batches/<slug>/`:** crumb, H1, dates and description beside a 2x2 stat block, tabs (Students, Projects, Placements), people browser, other batches. With no students the tab shows one sentence and no controls.
+- **`/alumni/`:** header, stat row, batch chips (only with two or more batches), people browser. With no alumni: one sentence only.
+- **`/companies/`:** header, readout row, then a globe stage and a company panel of exactly the same height (from 900px; the panel scrolls inside and snaps to whole city blocks). Phones get the list only. With no data: one sentence, no stage.
 
 ### 2.6 Motion rules
 
-1. **The intro is the only timed animation.** It starts by itself on page load: 3–5 s of glitch while
-   the page loads, then about 4 s of zoom. Scroll stays locked (`lenis.stop()`) until it finishes.
-2. Everything else is **scrubbed** (`scrub: true` or a number) to scroll. No fade-in-on-enter for every
-   block. If something moves, it is a pinned stage, a mask reveal or a depth layer.
-3. **Use depth, not just vertical movement.** Every stage gets a z-axis: a tilt (rotateX/rotateY), a
-   scatter in z, or parallax layers. Use `perspective` 700–1400px on the stage and `transform-style: preserve-3d` on movers.
-4. Headings reveal with SplitText `mask: "lines"` (or `"chars"`), `yPercent: 100 → 0`. Hero statements also flip words in with `rotationX`.
-5. Smooth scroll: Lenis `lerp: 0.085`, `wheelMultiplier: 1.2`, so a flick glides about 1.2× its wheel distance, like the reference.
-6. Easing: `power3.out` for reveals, `power2.inOut` for camera moves, `none` for anything scrubbed linearly.
-7. Pins use `end: "+=N%"` where N is about 100 per idea: horizontal strips are as long as their
-   overflow, and sketch→photo takes 200%. A pinned stage must never end on an empty screen; the next
-   section rises over the last visible element.
-8. An entrance tween and a scroll tween must never animate the same transform property on the same element.
-   For example, the hero entrance uses `yPercent`/`scale` and the scroll scatter uses `x/y/z/rotation`.
-9. **Lite mode** (`html.lite`) is set by the footer toggle (stored in `localStorage`)
-   or `prefers-reduced-motion: reduce`. In lite mode there is no intro, no Lenis, no pins and no bobbing;
-   tracks become a swipeable row and the warp section is hidden. Every page must stay fully readable in lite mode.
-
-### 2.6a Interaction rules (the site must feel touchable)
-
-1. **Symbols react to the pointer.** Every floating code glyph (statement, join, inner-page headers, the events
-   field) is pushed away by the cursor or a dragging finger and springs back. DOM glyphs move on a `.glyph__push`
-   wrapper; canvas glyphs use the spring in `glyphfield.js`.
-2. **Grab things.** The hero ring spins when dragged (horizontal swipes on touch, with `touch-action: pan-y`), and the
-   hero letters lean toward the cursor on a `.l__lean` wrapper. The event deck drags with momentum.
-3. **Cards tilt.** Event, mentor and student cards tilt up to about 10° toward the cursor with a moving glare (`tilt()` in
-   `interact.js`). This only runs on fine pointers with hover. Tilt always targets an inner element, never the element a
-   scroll tween is animating.
-4. **The terminal.** On every public page, the backtick key (or the footer "Terminal" button) opens a console with
-   `help`, `events`, `next`, `batches <name>`, `alumni`, `mentors` and more. New pages should add their own command.
-5. Interactions answer the user, so they may run instantly (no scrub). Everything is keyboard reachable, and none of it
-   runs in lite mode.
+Native scroll only. The one effect is `reveal()` in `src/modules/reveal.js` (fade and 12px rise, once, never in the first viewport). Under `html.lite` or `prefers-reduced-motion` there are no transitions or fades at all. Never put a CSS transition on a property GSAP also animates on the same element; put hover effects on children or use colour properties on elements GSAP does not touch. The globe is the only canvas.
 
 ### 2.7 Image rules
 
-- Every photo slot is a `[data-photo="slot-name"]` element. Never hard-code an `<img>` in a section.
-- At least 1600px on the long edge, WebP or JPG, under 400 KB.
-- Photos that carry text get the bottom gradient (`.frame--shade`).
-- The **gallery** set (`gallery-01` … `gallery-12`) feeds the intro mask, the tunnel and the hero ring.
-  Pick a mix of wide crowd shots and close-ups of people coding.
+Photos in full colour, fixed aspect ratios (people and posters 4:5, batch and project 3:2, hero 4:5 on desktop), 1px rule outline, 4px radius. Records without a photo show initials on `--surface-2`. Stock photos from `public/photos` are attached in `src/lib/data.js` to `is_sample` rows only, never to real records, and no stock photo repeats inside one list: when the pool runs out the remaining rows show initials. Site slots with no image are hidden, never shown as a grey labelled box.
 
 ### 2.8 Pages and data
 
-- **Purpose:** HOPE presents itself; it does not take applications. The college selects batches and assigns mentors.
-  Never add an apply, register-as-student or become-a-mentor action. Event registration links are the only outward CTA.
-
-- Pages: `/` (home), `/batches/` (overview), `/batches/<slug>/` (one page per batch, e.g. `/batches/elite/`), `/companies/` (the company globe), `/alumni/`, and the unlisted admin area `/hope-hq/`. Inner pages use the same
-  header, menu and tokens, and get one calm motion moment only: the title rises by character, the header glyphs
-  drift away and cards are dealt in.
-- All content comes from Supabase. Public pages read only published rows and public columns; the database
-  enforces this with RLS, so the UI never has to hide anything.
-- Student cards show name, photo (or initials), batch, "Placed at …" or "Works at …", package, skills and
-  certifications. Never put contact details, roll numbers, marks or profile links on a public page.
-- Data pages follow one pattern (`src/lib/people.js`): live stat tiles, tabs, a toolbar (search, filter chips, sort,
-  grid/list), results that can be dealt in, and a side panel for details. Every view is reachable by URL
-  (`?b=`, `?tab=`, `?student=`). While data loads, stats show "..." and stale responses are ignored.
-- Every list has a written empty state that says what will appear and when; never leave an empty grid.
-- Admin UI follows the same tokens but is dense and calm: white panels on `--mist`, ink primary buttons, no scroll animation.
+- **Purpose:** HOPE presents itself; it does not take applications. The college selects batches and assigns mentors. Never add an apply, join or become-a-mentor action. Event registration links are the only outward call to action.
+- Pages: `/`, `/batches/`, `/batches/<slug>/`, `/companies/`, `/alumni/`, and the unlisted admin area `/hope-hq/`.
+- All content comes from Supabase and RLS decides what is public. Public pages show database rows only: no hard-coded people, batch names or figures (headings must not state counts). Private student details never reach a public page.
+- The data pages share `src/lib/people.js`: stats, tabs, toolbar (search, chips, sort, grid and list), results and a profile dialog; views are reachable by URL (`?tab=`, `?student=`).
+- Every list has a written empty state.
 
 ### 2.9 Rules for new pages
 
-- Start from the white `--bg` with the fixed chrome: menu button, progress bar, prev/next.
-- Give each page **one** pinned stage at most, unless it is the home page.
-- Reuse the sticker glyph, glow button, photo frame, parallelogram card, diagonal split and mentor card before inventing new components.
-- Check every new section at 375px wide and in lite mode.
+- Start from the three partial placeholders (`<!--@include head-->`, `header`, `footer`) and the shared tokens; follow the `new-page` skill.
+- Use the editorial grid and ruled lists before inventing a component; headings serif, text sans, sentence case.
+- Check every page at 1440 and 375 wide, in lite mode and with Supabase blocked (empty data).
+- Text is at least 16px except meta and tags (14px); contrast at least 4.5:1.
