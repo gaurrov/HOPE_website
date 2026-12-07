@@ -26,6 +26,9 @@ export const photos = {
   'track-projects': 'track-projects.jpg',
   'track-placement': 'track-placement.jpg',
 
+  // Home hero (a classroom shot, kept distinct from the batch panels below)
+  'hero': 'track-projects.jpg',
+
   // The two batch panels in the diagonal split (left: first batch, right: second batch)
   'split-left': 'cohort-elite.jpg',
   'split-right': 'cohort-batch2.jpg',

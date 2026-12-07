@@ -92,9 +92,9 @@ function card(e, past) {
   const { day, month } = dateParts(e.starts_at);
   const date = el('span', 'deck__date');
   date.append(el('span', 'deck__day', day), el('span', 'deck__month', month));
+  // Date and title lead; the poster is a small strip underneath
   const frame = recordFrame({ path: e.poster_path, alt: '', className: 'deck__poster' });
-  frame.append(date);
-  btn.append(frame, el('span', 'deck__title', e.title), el('span', 'deck__meta', [formatTime(e.starts_at), e.venue].filter(Boolean).join(', ')));
+  btn.append(date, el('span', 'deck__title', e.title), el('span', 'deck__meta', [formatTime(e.starts_at), e.venue].filter(Boolean).join(', ')), frame);
   btn.setAttribute('aria-label', `${e.title}, ${formatDate(e.starts_at)}. Open details`);
   btn.addEventListener('click', () => {
     openDetails(e, past);

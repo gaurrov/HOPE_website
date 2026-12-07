@@ -175,7 +175,7 @@ span.gl {
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.25;
 }
 .gl__text b {
@@ -183,7 +183,7 @@ span.gl {
 }
 .gl__text small {
   color: var(--ink-3);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 .gl.is-compact .gl__text {
   display: none;
@@ -225,7 +225,7 @@ button.gl:focus-visible .gl__text {
 .gl__face {
   width: 34px;
   height: 34px;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 .gl--student .gl__in {
   translate: -17px -50%;
@@ -368,7 +368,7 @@ button.gl:focus-visible .gl__text {
 }
 .gcity__meta {
   color: var(--ink-3);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 .gcity__head:hover .gcity__name {
   color: var(--accent);
@@ -411,7 +411,7 @@ button.gl:focus-visible .gl__text {
 .gco__count,
 .gstu__meta {
   color: var(--ink-3);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 .gco__count {
   flex: none;
@@ -422,7 +422,7 @@ button.gl:focus-visible .gl__text {
 .gstu__face {
   width: 40px;
   height: 40px;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 .gstu__text {
   display: grid;
