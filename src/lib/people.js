@@ -70,6 +70,21 @@ export function openProfile(s, projects = []) {
     history.replaceState(null, '', url);
   });
   dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+  // showModal() already makes the page inert; this also wraps Tab inside the dialog so focus never reaches browser chrome
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const items = [...dialog.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((n) => !n.disabled && n.offsetParent !== null);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
   document.body.append(dialog);
   fillAllFrames(dialog);
   dialog.showModal();

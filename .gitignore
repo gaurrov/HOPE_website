@@ -4,3 +4,6 @@ dist/
 
 .vercel
 .env*
+
+# GAN build-loop working files (spec, feedback, screenshots)
+gan-harness/

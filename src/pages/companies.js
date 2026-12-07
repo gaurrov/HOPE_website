@@ -194,12 +194,22 @@ async function start() {
   readout.students.textContent = data.cities.reduce((n, c) => n + studentsIn(c), 0);
   show({ level: 'globe' });
 
-  // Nothing to plot: say so plainly and drop the empty stage and readout
+  // Nothing to plot: say so plainly. On wide screens the empty stage keeps its place and carries the sentence
+  // (the panel stays invisible), so the layout doesn't jump when the answer arrives; phones show the panel's sentence.
   if (!data.cities.length) {
-    stage.hidden = true;
-    document.querySelector('.globe__readout').hidden = true;
-    document.querySelector('.globe-page__body').classList.add('is-single');
-    document.querySelector('.globe__lead').hidden = true;
+    document.querySelector('.globe__readout').classList.add('is-void');
+    document.querySelector('.globe__lead').classList.add('is-void');
+    if (matchMedia('(min-width: 900px)').matches) {
+      stage.classList.add('is-empty');
+      const msg = stage.querySelector('.globe__fallback');
+      msg.textContent = 'Companies will appear here once admins add them with a location.';
+      msg.hidden = false;
+      body.replaceChildren();
+      document.querySelector('.gpanel').classList.add('is-void');
+    } else {
+      stage.hidden = true;
+      document.querySelector('.globe-page__body').classList.add('is-single');
+    }
     return;
   }
 

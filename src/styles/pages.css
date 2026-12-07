@@ -139,7 +139,7 @@
 }
 @media (min-width: 900px) {
   .bcards--all .bcard {
-    grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.3fr) minmax(180px, auto);
+    grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.3fr) 13rem;
     column-gap: var(--s-6);
     grid-template-areas: 'no name desc meta' 'no dates desc go';
     grid-template-rows: auto 1fr;
@@ -694,8 +694,14 @@
 }
 
 /* The ruled batch list draws its own top rule, so the lead doesn't add a second one */
-.page__lead:has(+ .bcards--all) {
+.page__lead:has(+ .bcards--all),
+.page__lead:has(+ .alumni-stats) {
   margin-bottom: var(--s-6);
   padding-bottom: 0;
   border-bottom: 0;
+}
+
+/* Keep the footer below the first screen while records load, so it never jumps when they arrive */
+main.page {
+  min-height: 100svh;
 }

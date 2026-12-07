@@ -2,7 +2,7 @@
    Every section shares the header's container edge via --edge. No pins, overlays or glow. */
 
 main {
-  --sec-pad: clamp(var(--s-8), 8vw, var(--s-9));
+  --sec-pad: clamp(var(--s-7), 8vw, var(--s-9));
   --edge: max(var(--gutter), calc((100% - var(--w-wide)) / 2 + var(--gutter)));
 }
 main > section {
@@ -37,41 +37,52 @@ main > section h2 {
   line-height: 1.55;
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero: a typeset title over a lead column, a panoramic photo and a fact line fused to it ---------- */
 main > .hero {
-  padding-block: var(--s-8);
+  padding-block: var(--s-6) 0;
   scroll-margin-top: 0;
 }
 .hero__inner {
   display: grid;
-  gap: var(--s-7);
-  align-items: center;
+  gap: var(--s-5);
 }
-.hero__text .eyebrow {
+.hero__title .eyebrow {
   display: flex;
   align-items: center;
   gap: var(--s-3);
 }
-.hero__text .eyebrow::before {
+.hero__title .eyebrow::before {
   content: '';
   width: var(--s-7);
   height: 3px;
   background: var(--accent);
 }
-.hero__text h1 {
-  margin-bottom: var(--s-5);
-  font-size: clamp(2.5rem, 1.2rem + 4.6vw, 4.75rem);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
+.hero__title h1 {
+  font-size: clamp(2.5rem, 1rem + 6.4vw, 6.25rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
 }
-/* A single sentence of fact, set large and written from the records */
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+.hero__photo {
+  aspect-ratio: 4 / 3;
+  margin-top: var(--s-6);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.hero__photo > img {
+  object-position: 50% 35%;
+}
+/* One sentence of fact, set large and written from the records, ruled to the photo above */
 .hero__fact {
-  max-width: 36em;
-  box-sizing: content-box;
+  max-width: none;
   min-height: 5em;
-  margin-top: var(--s-8);
-  padding-top: var(--s-5);
-  border-top: 1px solid var(--rule-strong);
+  margin: 0;
+  padding: var(--s-5) 0 var(--s-6);
   color: var(--ink);
   font-family: var(--font-serif);
   font-size: clamp(1.375rem, 1rem + 1.7vw, 2.25rem);
@@ -81,32 +92,26 @@ main > .hero {
   color: var(--accent);
   font-variant-numeric: lining-nums;
 }
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-3);
-  margin-top: var(--s-6);
-}
-.hero__photo {
-  aspect-ratio: 4 / 3;
-  max-height: 620px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-lg);
-}
 @media (min-width: 900px) {
-  .hero__fact {
-    min-height: 2.5em;
-  }
   main > .hero {
-    padding-block: var(--s-9);
+    padding-block: var(--s-9) 0;
   }
   .hero__inner {
-    grid-template-columns: 7fr 5fr;
+    grid-template-columns: 8fr 4fr;
     gap: var(--s-8);
     align-items: end;
   }
+  .hero__text {
+    padding-bottom: var(--s-3);
+  }
   .hero__photo {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 21 / 8;
+    margin-top: var(--s-8);
+  }
+  .hero__fact {
+    min-height: 0;
+    min-height: 2.5em;
+    padding-block: var(--s-6) var(--s-7);
   }
 }
 
@@ -585,5 +590,59 @@ main > .hero {
 @media (min-width: 1000px) {
   .placements__wall {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.hero__photo:last-child {
+  margin-bottom: var(--s-8);
+}
+
+/* Phones: tighter vertical rhythm, same content */
+@media (max-width: 599px) {
+  main > section h2 {
+    margin-bottom: var(--s-3);
+  }
+  .section-note {
+    margin-bottom: var(--s-5);
+  }
+  .about__body p + p {
+    margin-top: var(--s-3);
+  }
+  .tracks__inner {
+    gap: var(--s-4);
+  }
+  .track {
+    padding: var(--s-4) 0;
+  }
+  .split__grid {
+    gap: var(--s-4);
+  }
+  .split__panel .frame {
+    aspect-ratio: 16 / 9;
+  }
+  .split__body {
+    min-height: 0;
+    padding: var(--s-5);
+  }
+  .placements__wall {
+    gap: var(--s-3);
+  }
+  .placement {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: var(--s-3);
+    padding-top: var(--s-3);
+  }
+  .deck__poster {
+    aspect-ratio: 4 / 3;
+  }
+  .hero__fact {
+    min-height: 0;
+    padding-block: var(--s-4) var(--s-5);
+  }
+  .numbers {
+    gap: var(--s-4);
+  }
+  .numbers .stats {
+    gap: var(--s-4);
   }
 }

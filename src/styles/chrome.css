@@ -174,7 +174,7 @@
 
 /* ---------- Footer ---------- */
 .site-foot {
-  margin-top: var(--s-9);
+  margin-top: var(--s-8);
   padding: var(--s-8) 0 var(--s-6);
   background: var(--accent);
   color: var(--on-accent);

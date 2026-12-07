@@ -121,6 +121,28 @@
   font-size: clamp(1.5rem, 4vw, 2.5rem);
   color: var(--ink-2);
 }
+/* No photo on a large tile: a quiet navy-tint panel with a ringed monogram, so a grid that mixes
+   portraits and monograms reads as designed. Small avatars keep the plain initials above. */
+.person__btn .frame--person,
+.mentor > .frame--person,
+.profile__photo.frame--person {
+  background: var(--accent-tint);
+  border-color: var(--rule);
+}
+.person__btn .frame--person .frame__initials,
+.mentor > .frame--person .frame__initials,
+.profile__photo.frame--person .frame__initials {
+  display: grid;
+  place-content: center;
+  width: clamp(56px, 36%, 84px);
+  aspect-ratio: 1;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  line-height: 1;
+  color: var(--accent);
+}
 
 /* ---------- Empty state ---------- */
 .empty {
