@@ -82,6 +82,14 @@ p {
   margin: 0;
 }
 
+h1,
+h2,
+h3,
+.split__word,
+.bcard__word {
+  font-family: var(--font-display);
+}
+
 h2,
 h3 {
   font-weight: 720;

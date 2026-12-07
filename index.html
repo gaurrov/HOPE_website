@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400..800;1,400..700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap"
     />
     <script>
       // Decide lite mode before first paint so nothing flashes.
@@ -29,19 +29,6 @@
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-
-    <!-- Line-drawing filter used by the lab section (edge detection on whatever photo is there) -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-      <filter id="sketch" color-interpolation-filters="sRGB">
-        <feColorMatrix type="saturate" values="0" />
-        <feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true" />
-        <feComponentTransfer>
-          <feFuncR type="linear" slope="-6" intercept="1" />
-          <feFuncG type="linear" slope="-6" intercept="1" />
-          <feFuncB type="linear" slope="-6" intercept="1" />
-        </feComponentTransfer>
-      </filter>
-    </svg>
 
     <!-- ============ Intro gate ============ -->
     <div class="intro" id="intro" role="status" aria-label="Loading HOPE">
@@ -183,27 +170,6 @@
               <div class="frame frame--shade" data-photo="track-placement" data-label="Mock interview" data-tone="o"></div>
               <div class="track__body"><h3>Placement prep</h3><p>Mock interviews, aptitude practice and resume reviews before campus season.</p></div>
             </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ Lab: where HOPE trains ============ -->
-      <section class="venue" id="lab" data-step data-anchor="end">
-        <div class="venue__pin">
-          <div class="venue__media">
-            <div class="venue__img venue__img--sketch" data-photo="venue" data-label="Lab photo" data-fallback="placeholders/lab.svg"></div>
-            <div class="venue__img venue__img--color" data-photo="venue" data-label="Lab photo" data-fallback="placeholders/lab.svg"></div>
-            <div class="venue__shade"></div>
-          </div>
-          <div class="venue__heads">
-            <h2 class="venue__h venue__h--a">The lab</h2>
-            <h2 class="venue__h venue__h--b">Where HOPE trains</h2>
-          </div>
-          <div class="venue__info">
-            <p class="venue__date">Programming Lab 3, Block B</p>
-            <p class="venue__where">Tuesdays and Thursdays, 4:30 to 6:30 pm.</p>
-            <p class="venue__note">HOPE Elite and HOPE Batch 2 train here every week.</p>
-            <a class="btn" href="/batches/"><span>Meet the batches</span></a>
           </div>
         </div>
       </section>

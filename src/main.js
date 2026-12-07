@@ -15,7 +15,7 @@ import { el, emptyState, mentorCard, placementCard, teamCard } from './lib/rende
 import { runIntro, removeIntro } from './modules/intro.js';
 import { traced } from './modules/bootlog.js';
 import { buildRing, setupHero } from './modules/hero.js';
-import { setupReveals, setupStatement, setupTracks, setupVenue, setupPaths, setupMentors, setupEvents, setupPlacements, setupNumbers, setupFaq } from './modules/scenes.js';
+import { setupReveals, setupStatement, setupTracks, setupPaths, setupMentors, setupEvents, setupPlacements, setupNumbers, setupFaq } from './modules/scenes.js';
 import { setupEventDeck } from './modules/events.js';
 import { glyphField } from './modules/glyphfield.js';
 import { cursorGlyphs, tiltAll } from './modules/interact.js';
@@ -67,12 +67,6 @@ function renderBatches(batches, stats) {
     panel.querySelector('.split__go').textContent = st.students ? `See all ${st.students} students` : 'See the batch';
     panel.href = `/batches/${b.slug}/`;
   });
-  // The lab note names whichever batches exist
-  const note = document.querySelector('.venue__note');
-  if (note && batches.length) {
-    const names = batches.map((b) => b.name);
-    note.textContent = `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]} train here every week.`;
-  }
 }
 
 function renderPlacements(featured) {
@@ -189,7 +183,6 @@ function startFull() {
     setupReveals();
     setupStatement();
     setupTracks();
-    setupVenue();
     setupEvents();
     setupPaths();
     setupMentors();

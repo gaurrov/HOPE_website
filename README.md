@@ -80,15 +80,14 @@ turned off in `vercel.json`, so GitHub Actions is the only thing that deploys.
 Every design image on the home page is a named slot. Until a slot has a file, it shows a tinted frame with
 its slot name printed on it, so you can see which slot is which.
 
-1. Put the image in `public/photos/`, for example `public/photos/lab.jpg`.
-2. Open `src/photos.js` and add the file name to the slot: `venue: 'lab.jpg'`.
+1. Put the image in `public/photos/`, for example `public/photos/elite.jpg`.
+2. Open `src/photos.js` and add the file name to the slot: `'split-left': 'elite.jpg'`.
 3. Save. The dev server reloads.
 
 | Slots | Where they show | Tips |
 |---|---|---|
 | `gallery-01` … `gallery-12` | Intro letters, photo tunnel, hero ring | Wide event shots and close-ups of people coding. Landscape. |
 | `track-*` | Cards in "What you'll learn" | Keep the subject in the left half, since text sits bottom-left |
-| `venue` | "The lab" section | One wide photo of the lab. The line-drawing version is generated automatically. |
 | `split-left`, `split-right` | The two batch panels (HOPE Elite, HOPE Batch 2) | Left has text at the top left; right has text at the bottom right |
 
 The easiest way is **Admin → Site photos**: upload a photo per slot, no code change needed. Files listed in
@@ -98,8 +97,7 @@ Use JPG or WebP, at least 1600px on the long edge and under 400 KB each.
 
 ## Placeholder text to replace
 
-Search for these in `index.html`: `Your College`, `hope@yourcollege.edu`, the batch dates and
-room and timings in "Where HOPE trains", and the social
+Search for these in `index.html`: `Your College`, `hope@yourcollege.edu`, the batch dates, and the social
 links (`href="#"`).
 
 ## Structure

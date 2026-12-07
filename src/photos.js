@@ -26,9 +26,6 @@ export const photos = {
   'track-projects': 'track-projects.jpg',
   'track-placement': 'track-placement.jpg',
 
-  // The lab. A wide photo of the room; the line-drawing version is generated automatically
-  venue: 'venue.jpg',
-
   // The two batch panels in the diagonal split (left: first batch, right: second batch)
   'split-left': 'cohort-elite.jpg',
   'split-right': 'cohort-batch2.jpg',

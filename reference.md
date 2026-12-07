@@ -120,7 +120,7 @@ typeface, a midnight navy page, near-white text. The brand glyphs are programmin
 
 The interface uses a **neon multi-colour theme**: four brand colours (cyan, rose, amber, emerald) plus indigo and
 purple accents, a gradient wordmark, soft glows, and a faint grid with coloured light behind the page. Photos are
-in full colour and gain contrast and saturation when pointed at. The hero ring and the lab sketch stay greyscale.
+in full colour and gain contrast and saturation when pointed at. The hero ring stays greyscale.
 
 ### 2.2 Colour tokens (`src/styles/tokens.css`)
 
@@ -145,7 +145,7 @@ Rules:
 - Keep to this palette; don't add new hues. Glows should be soft and sit behind content, not over text.
 - Buttons are ring-outlined pills that fill with `--chrome-pill` and dark text on hover.
 - Panels and cards separate from the page with a light border and shadow.
-- Blend modes that add light (`screen`) replace ones that darken (`multiply`), e.g. the glitch ghosts and the lab sketch.
+- Blend modes that add light (`screen`) replace ones that darken (`multiply`), e.g. the glitch ghosts.
 - Photos: full colour by default, slightly more contrast and saturation on hover or focus of their card.
 
 Placeholder photos live in `public/photos`. Design slots (gallery, tracks, lab, batch panels) are named in
@@ -154,8 +154,11 @@ Placeholder photos live in `public/photos`. Design slots (gallery, tracks, lab, 
 
 ### 2.3 Typography
 
-**JetBrains Mono** (variable, 400–800, with italics) for everything: wordmark, headings, body, UI and the terminal.
-Its programming ligatures render `=>`, `!=`, `&&` and `//` as single shapes, the way a code editor does.
+**Space Grotesk** (`--font-display`, 400–700) for the wordmark and all `h1`–`h3` headings; **IBM Plex Mono**
+(`--font-mono`, 400–700, true italics) for body, UI, numbers and the terminal. An all-monospace site (JetBrains Mono,
+Geist Mono) read as the default "AI-built dev site" look; a quirky grotesk for headings over a code-like body keeps
+the programming feel without it. Neither font has coding ligatures, and CSS weights above 700 (720, 750, 800 in the
+scale below) render at 700.
 
 Type scale, fluid with `clamp()`:
 
@@ -170,8 +173,8 @@ Type scale, fluid with `clamp()`:
 
 - Sentence case everywhere. No all-caps labels, no letter-spaced eyebrows.
 - Monospace is wide: keep leads to about 50ch and statements to about 17ch.
-- To try another coding face, change `--font-mono` in `tokens.css` and the Google Fonts link in the four HTML files
-  (good alternatives: IBM Plex Mono, Space Mono, Geist Mono, Fira Code).
+- To try other faces, change `--font-display` / `--font-mono` in `tokens.css` and the Google Fonts link in all six
+  HTML files (including `hope-hq/`).
 
 ### 2.4 Components
 
@@ -196,7 +199,6 @@ Type scale, fluid with `clamp()`:
 | Hero ring | Black hero with no buttons: a curved cylinder of gallery photos rotating behind the sticker wordmark, standing on a **dark mirror floor**. Each panel has a flipped twin beneath it (30% opacity, 1px blur, masked out halfway down), a steel edge, and a **band of light** that slides across it as it turns past the front. The wordmark letters have a **chrome face** (`--chrome`) over their white outline and extrusion. On scroll the ring **tilts back** (rotateX) and the four letters **scatter in 3D**, each on its own path. Keep the metal subtle: grey steel, never shiny colour. Buttons share it through brushed-steel edges (`--chrome-stops`) and a steel fill on hover (`--chrome-pill`). | `hero.js` |
 | Statement + 3D shapes | "Learn to code the way engineers do…": words **flip up** out of their lines (rotateX from −80°). Sticker glyphs float at different depths: near ones big, fast and spinning, far ones small, slow and blurred. Each also bobs gently on its own. | `scenes.js` |
 | About horizontal | **Tracks**: pinned horizontal strip. Cards **swing round a curve** (rotateY −38° → 0° → 38°, pushed back in z at the edges) so the strip echoes the hero ring. | `scenes.js` |
-| Location → Save the date | **The lab → Where HOPE trains**: an edge-detected sketch of the lab fills with colour, then the room, timings and the batch names rise in, with a link to the batches | `scenes.js` |
 | Warp | **Events deck**: one section, no title-only screen. Coming up / Past tabs with counts, a live countdown to the next event, and a drag/swipe card deck. Cards tilt toward the cursor, and clicking one opens a side panel with Register and Add to calendar (.ics). A cursor-reactive glyph field sits behind it all. | `events.js`, `glyphfield.js` |
 | Vibe heading + split | "Two batches. One lab." rides across the screen **on a wave** (each letter on a sine curve). Then the split slides together: **HOPE Elite** on the left, **HOPE Batch 2** on the right, each with live student and placement counts and a link to its batch page. | `scenes.js` |
 | Sponsors / partners | **Top placements** wall (portraits dealt in from depth; details slide up on hover; the first card leads at double size), **Meet the mentors**, **The HOPE team** (admins who chose to appear), then a strip of companies | `scenes.js` + CSS |
@@ -244,8 +246,6 @@ Type scale, fluid with `clamp()`:
 - Photos that carry text get the bottom gradient (`.frame--shade`).
 - The **gallery** set (`gallery-01` … `gallery-12`) feeds the intro mask, the tunnel and the hero ring.
   Pick a mix of wide crowd shots and close-ups of people coding.
-- The lab sketch is generated in the browser by an SVG edge-detection filter (`#sketch` in
-  `index.html`), so whatever photo goes in `venue` gets its line-drawing version for free.
 
 ### 2.8 Pages and data
 

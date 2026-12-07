@@ -151,7 +151,7 @@ export async function getCompanyMap() {
   return { cities: list, missing };
 }
 
-// { slot: path } for the design photo slots (gallery, tracks, lab, ...)
+// { slot: path } for the design photo slots (gallery, tracks, split panels)
 export async function getSiteMedia() {
   const rows = await run(supabase?.from('site_media').select('slot, path'));
   return Object.fromEntries(rows.map((r) => [r.slot, r.path]));

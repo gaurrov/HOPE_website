@@ -612,86 +612,6 @@ html.lite .site-head__logo {
 }
 
 /* =========================================================
-   Lab → Next batch
-   ========================================================= */
-.venue__pin {
-  position: relative;
-  height: 100svh;
-  min-height: 600px;
-  overflow: hidden;
-  color: var(--fg);
-}
-.venue__media,
-.venue__img {
-  position: absolute;
-  inset: 0;
-}
-/* The lab photo fades into the page background at its top and bottom instead of ending in a hard edge */
-.venue__media {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
-}
-.venue__img.frame {
-  background: var(--bg);
-}
-.venue__img--sketch > img {
-  filter: url(#sketch) invert(1);
-  mix-blend-mode: screen;
-}
-.venue__img--color {
-  clip-path: inset(0 100% 0 0);
-}
-.venue__shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgb(var(--shade) / 0.85), rgb(var(--shade) / 0.32) 45%, transparent 70%);
-  opacity: 0;
-}
-.venue__heads {
-  position: absolute;
-  top: 7vh;
-  inset-inline: 0;
-  height: 1.05em;
-  overflow: hidden;
-  font-size: var(--step-display);
-  text-align: center;
-}
-.venue__h {
-  position: absolute;
-  inset-inline: 0;
-  font-size: inherit;
-  text-shadow: 0 0 40px var(--paper), 0 0 12px var(--paper);
-}
-.venue__info {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 12vh;
-  display: grid;
-  justify-items: center;
-  gap: 0.75rem;
-  padding: 0 var(--gutter);
-  color: var(--on-photo);
-  text-align: center;
-  opacity: 0;
-}
-.venue__date {
-  font-size: var(--step-h2);
-  font-weight: 720;
-  letter-spacing: -0.015em;
-  line-height: 1;
-}
-.venue__where {
-  font-size: var(--step-lead);
-  font-weight: 600;
-  max-width: 40ch;
-}
-.venue__note {
-  color: color-mix(in srgb, var(--on-photo) 80%, transparent);
-  font-size: var(--step-small);
-  margin-bottom: 0.75rem;
-}
-
-/* =========================================================
    Join: heading rides across on a wave, then Learn / Mentors split
    ========================================================= */
 .paths__pin {
@@ -1140,17 +1060,6 @@ html.lite .tracks__pin {
 html.lite .track {
   scroll-snap-align: start;
 }
-html.lite .venue__img--sketch,
-html.lite .venue__h--a {
-  display: none;
-}
-html.lite .venue__img--color {
-  clip-path: none;
-}
-html.lite .venue__shade,
-html.lite .venue__info {
-  opacity: 1;
-}
 html.lite .statement__glyphs .glyph {
   rotate: calc(var(--r) * 1deg);
 }
@@ -1249,31 +1158,6 @@ html.lite .marquee__list {
   }
   .track__body p {
     font-size: 0.85rem;
-  }
-
-  /* Venue (The lab) */
-  .venue__pin {
-    height: 100svh;
-    min-height: 520px;
-  }
-  .venue__heads {
-    top: 6vh;
-    font-size: clamp(1.8rem, 6.5vw, 3rem);
-  }
-  .venue__info {
-    bottom: 7vh;
-    gap: 0.4rem;
-    padding: 0 var(--gutter);
-  }
-  .venue__date {
-    font-size: clamp(1.2rem, 5vw, 1.8rem);
-  }
-  .venue__where {
-    font-size: 0.9rem;
-  }
-  .venue__note {
-    font-size: 0.8rem;
-    margin-bottom: 0.4rem;
   }
 
   /* Events */

@@ -1,4 +1,4 @@
-// Site photos: fill the design slots (gallery, track cards, lab, split panels) without touching code.
+// Site photos: fill the design slots (gallery, track cards, split panels) without touching code.
 import { supabase, mediaUrl } from '../lib/supabase.js';
 import { photos } from '../photos.js';
 import { h, toast, confirmAction, uploadImage, removeImage, errorMessage } from './ui.js';
@@ -6,7 +6,6 @@ import { h, toast, confirmAction, uploadImage, removeImage, errorMessage } from 
 const GROUPS = [
   { title: 'Gallery', hint: 'Intro letters, photo tunnel and the rotating hero ring. Wide event photos work best.', test: (s) => s.startsWith('gallery-') },
   { title: 'Track cards', hint: 'Keep the subject in the left half; text sits bottom-left.', test: (s) => s.startsWith('track-') },
-  { title: 'The lab', hint: 'One wide photo of the lab. The line drawing is made from it automatically.', test: (s) => s === 'venue' },
   { title: 'Batch panels', hint: 'The diagonal split on the home page. Left is the first batch (text top-left), right is the second (text bottom-right).', test: (s) => s.startsWith('split-') },
 ];
 

@@ -33,8 +33,9 @@
   --chrome-stops: #38bdf8, #818cf8 20%, #c084fc 40%, #f43f5e 65%, #fbbf24 85%, #34d399 95%, #38bdf8;
 
   /* Type */
-  /* One coding typeface for everything; its ligatures render => != // like a code editor */
-  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  /* Headings and wordmark in Space Grotesk; body, UI and code in IBM Plex Mono (both top out at weight 700) */
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
   --font-sans: var(--font-mono);
   --step-hero: clamp(5rem, 22vw, 18rem);
   --step-display: clamp(2.6rem, 7.5vw, 7rem);

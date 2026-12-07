@@ -86,35 +86,6 @@ export function setupTracks() {
   });
 }
 
-// The lab: sketch fills with colour, heading swaps, batch details rise in.
-export function setupVenue() {
-  const section = document.querySelector('.venue');
-
-  gsap.fromTo(
-    '.venue__pin',
-    { clipPath: 'inset(10% 8% 10% 8% round 32px)' },
-    {
-      clipPath: 'inset(0% 0% 0% 0% round 0px)',
-      ease: 'none',
-      scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true },
-    },
-  );
-
-  gsap.set('.venue__h--b', { yPercent: 110 });
-  gsap.set('.venue__info', { y: 40 });
-
-  gsap.timeline({
-    scrollTrigger: { trigger: section, pin: true, start: 'top top', end: '+=220%', scrub: 1 },
-  })
-    .fromTo('.venue__media', { scale: 1.08 }, { scale: 1, ease: 'none', duration: 2 }, 0)
-    .to('.venue__img--color', { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power1.inOut', duration: 1 }, 0.1)
-    .to('.venue__h--a', { yPercent: -110, duration: 0.35, ease: 'power2.in' }, 0.85)
-    .to('.venue__h--b', { yPercent: 0, duration: 0.35, ease: 'power2.out' }, 1.05)
-    .to('.venue__shade', { opacity: 1, duration: 0.4 }, 1.1)
-    .to('.venue__info', { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, 1.25)
-    .to({}, { duration: 0.4 });
-}
-
 // Heading rides across the screen on a wave while glyphs drift; then the split closes in.
 export function setupPaths() {
   const heading = document.querySelector('.paths__heading');
