@@ -1,10 +1,15 @@
 /* Inner pages: batches, batch view, alumni. Shared people browser, projects, placements board, profile dialog. */
 
 .page {
-  max-width: var(--w-content);
+  max-width: var(--w-wide);
   margin: 0 auto;
   width: 100%;
-  padding: var(--s-8) var(--gutter) 0;
+  /* Data fills in after load; keeping the footer below the first screen stops it jumping up */
+  min-height: 100svh;
+  padding: var(--s-8) var(--gutter) var(--s-9);
+}
+.is-pending {
+  visibility: hidden;
 }
 .page__title {
   margin-bottom: var(--s-4);
@@ -62,7 +67,7 @@
 .bcard__dates,
 .bcard__meta {
   color: var(--ink-3);
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 .bcard__desc {
   display: -webkit-box;
@@ -93,7 +98,7 @@
 .bhero__dates {
   margin-bottom: var(--s-3);
   color: var(--ink-3);
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 .bhero__desc {
   font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
@@ -173,7 +178,7 @@
 .astat-label,
 .astat-sub {
   color: var(--ink-3);
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 .astat-value {
   font-family: var(--font-serif);
@@ -234,7 +239,7 @@
 .pb__count {
   margin-bottom: var(--s-5);
   color: var(--ink-3);
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 .pb__results--grid {
   display: grid;
@@ -278,7 +283,7 @@
 .person__batch,
 .person__job {
   color: var(--ink-3);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.4;
 }
 .person__badge,
@@ -352,7 +357,7 @@
 .row__job {
   grid-area: job;
   color: var(--ink-3);
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 .row__package {
   grid-area: package;
@@ -370,7 +375,7 @@
     display: block;
     grid-area: batch;
     color: var(--ink-3);
-    font-size: 0.9375rem;
+    font-size: 1rem;
   }
 }
 
@@ -463,7 +468,7 @@
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 .board {
@@ -552,7 +557,7 @@
 .profile__batch {
   margin-top: var(--s-1);
   color: var(--ink-3);
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 .profile__job {
   display: flex;
@@ -595,7 +600,7 @@
 }
 .profile__projects span {
   color: var(--ink-3);
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 @media (max-width: 559px) {
   dialog.profile {

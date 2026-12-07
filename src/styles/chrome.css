@@ -214,7 +214,7 @@
 .site-foot__h {
   margin-bottom: var(--s-3);
   font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--on-accent-2);
   letter-spacing: 0;
@@ -242,7 +242,7 @@
 }
 .site-foot__base p {
   max-width: 60ch;
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 .lite-toggle {
   align-self: flex-start;
@@ -252,7 +252,7 @@
   border-radius: var(--radius);
   background: transparent;
   color: #ffffff;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color var(--dur) var(--ease);

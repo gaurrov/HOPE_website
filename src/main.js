@@ -18,6 +18,7 @@ function renderMentors(mentors) {
     return;
   }
   mentors.forEach((m) => grid.append(mentorCard(m)));
+  grid.style.minHeight = '0';
 }
 
 // The two batch panels show the first two batches with live counts
@@ -46,7 +47,10 @@ function renderPlacements(featured) {
     wall.replaceWith(emptyState('Top placements will be shown here as HOPE students receive their offers.'));
     return;
   }
-  featured.forEach((s) => wall.append(placementCard(s)));
+  // Show whole rows only (6 fills two rows of three, 3 fills one), so the wall never ends in a lone card
+  const shown = featured.length >= 6 ? 6 : featured.length >= 3 ? 3 : featured.length;
+  featured.slice(0, shown).forEach((s) => wall.append(placementCard(s)));
+  wall.style.minHeight = '0';
 }
 
 function renderTeam(team) {
@@ -106,7 +110,7 @@ async function boot() {
   await buildPage();
   reveal('main section:not(.hero) h2');
   reveal('.stats--home .stat', { stagger: 0.05 });
-  reveal('.tracks__grid .track', { stagger: 0.05 });
+  reveal('.tracks__list .track', { stagger: 0.05 });
   reveal('.split__panel', { stagger: 0.05 });
   reveal('.placements__wall > li', { stagger: 0.05 });
   reveal('.mentors__grid > li', { stagger: 0.05 });

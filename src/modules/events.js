@@ -116,6 +116,13 @@ export function setupEventDeck(events) {
     past: events.filter((e) => endOf(e) < now).reverse(),
   };
   tabs.forEach((t) => (t.querySelector('.events__count').textContent = lists[t.dataset.list].length));
+  // Nothing scheduled but a history exists: lead with the past events and say so, instead of an empty first tab
+  const pastOnly = !lists.upcoming.length && lists.past.length > 0;
+  if (pastOnly) {
+    tabs.find((t) => t.dataset.list === 'upcoming').hidden = true;
+    next.hidden = false;
+    next.textContent = 'No events are scheduled right now. New sessions and contests appear here as soon as they are announced.';
+  }
 
   function show(name, animate) {
     tabs.forEach((t) => {

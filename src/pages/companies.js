@@ -1,7 +1,7 @@
 // /companies/: the company globe plus a list that does everything the globe does (keyboard, screen readers, phones).
 import '../styles/globe.css';
 import { initInner, isLite } from './inner.js';
-import { getCompanyMap, formatPackage } from '../lib/data.js';
+import { getCompanyMap, formatPackage, withTimeout } from '../lib/data.js';
 import { openProfile } from '../lib/people.js';
 import { initials } from '../frames.js';
 import { mediaUrl } from '../lib/supabase.js';
@@ -184,12 +184,21 @@ const readout = Object.fromEntries([...document.querySelectorAll('[data-r]')].ma
 const coord = (v, pos, neg) => `${Math.abs(v).toFixed(1)}° ${v >= 0 ? pos : neg}`;
 
 async function start() {
-  data = await getCompanyMap();
+  data = await withTimeout(getCompanyMap(), { cities: [], missing: [] }, 4000);
   const companies = data.cities.reduce((n, c) => n + c.companies.length, 0);
   readout.companies.textContent = companies;
   readout.cities.textContent = data.cities.length;
   readout.students.textContent = data.cities.reduce((n, c) => n + studentsIn(c), 0);
   show({ level: 'globe' });
+
+  // Nothing to plot: say so plainly and drop the empty stage and readout
+  if (!data.cities.length) {
+    stage.hidden = true;
+    document.querySelector('.globe__readout').hidden = true;
+    document.querySelector('.globe-page__body').classList.add('is-single');
+    document.querySelector('.globe__lead').textContent = 'Companies where HOPE students work will be shown here once they are added.';
+    return;
+  }
 
   // Phones get the list only: no globe, and the Three.js chunk is never downloaded
   if (!matchMedia('(min-width: 768px)').matches) {

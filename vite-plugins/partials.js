@@ -41,6 +41,14 @@ export function partials(root) {
           if (!key) throw new Error(`hope-partials: cannot derive a page key for "${ctx.path}"; add it to PAGES`);
           out = out.replace(new RegExp(`data-nav="${key}"`, 'g'), `data-nav="${key}" aria-current="page"`);
         }
+        // Dev only: Vite injects imported CSS with JS, so pages flash unstyled and the footer jumps.
+        // Linking the sheets in <head> makes them render-blocking like the production build.
+        if (hasHeader && ctx.server) {
+          const key = pageKey(ctx.path);
+          const sheets = ['tokens', 'base', 'components', 'chrome', key === 'home' ? 'sections' : 'pages', ...(key === 'companies' ? ['globe'] : [])];
+          const links = sheets.map((s) => `<link rel="stylesheet" href="/src/styles/${s}.css" />`).join(' ');
+          out = out.replace('</head>', `${links}</head>`);
+        }
         return out.replaceAll('%CONTACT_EMAIL%', CONTACT_EMAIL);
       },
     },

@@ -4,7 +4,8 @@
   max-width: var(--w-wide);
   margin: 0 auto;
   width: 100%;
-  padding: var(--s-8) var(--gutter) 0;
+  min-height: 100svh;
+  padding: var(--s-8) var(--gutter) var(--s-9);
 }
 .globe-page__head {
   display: grid;
@@ -47,6 +48,7 @@
 /* ---------- Stage ---------- */
 .globe {
   position: relative;
+  display: none; /* phones list the companies instead; shown from 768px */
   height: 380px;
   overflow: hidden;
   border: 1px solid var(--rule);
@@ -93,7 +95,15 @@
 .globe.is-flat .globe__controls {
   display: none;
 }
+@media (min-width: 768px) {
+  .globe {
+    display: block;
+  }
+}
 @media (min-width: 900px) {
+  .globe-page__body.is-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .globe-page__body {
     grid-template-columns: minmax(0, 1fr) 380px;
     align-items: start;
@@ -213,6 +223,7 @@ button.gl:focus-visible .gl__text {
 
 /* ---------- List panel ---------- */
 .gpanel {
+  min-height: 50svh;
   padding: var(--s-5);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
@@ -221,6 +232,7 @@ button.gl:focus-visible .gl__text {
 }
 @media (min-width: 900px) {
   .gpanel {
+    min-height: 0;
     position: sticky;
     top: 80px;
     max-height: calc(100vh - 104px);
@@ -243,7 +255,7 @@ button.gl:focus-visible .gl__text {
   background: none;
   color: var(--accent);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.18em;
@@ -267,7 +279,7 @@ button.gl:focus-visible .gl__text {
 .gpanel__note,
 .gpanel__loading {
   color: var(--ink-3);
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 .gpanel__link {
   display: inline-block;

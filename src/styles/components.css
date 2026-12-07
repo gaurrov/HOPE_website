@@ -38,7 +38,7 @@
 .btn--sm {
   min-height: 44px;
   padding: 10px 16px;
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 /* ---------- Icon button ---------- */
@@ -90,7 +90,7 @@
 .chip--small {
   min-height: 36px;
   padding: 4px 12px;
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 /* ---------- Photo frame ---------- */
@@ -160,7 +160,7 @@
 }
 .stat dt {
   order: 2;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--ink-3);
 }
 .stat dd {
@@ -240,7 +240,7 @@ dialog.event-panel::backdrop {
 }
 .event-panel__tag {
   color: var(--accent);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 .event-panel__meta {

@@ -1,5 +1,5 @@
 import { initInner, renderChips } from './inner.js';
-import { getAlumni, getProjects, formatPackage } from '../lib/data.js';
+import { getAlumni, getProjects, formatPackage, withTimeout } from '../lib/data.js';
 import { peopleBrowser } from '../lib/people.js';
 
 const chipsBox = document.querySelector('.chips');
@@ -40,7 +40,7 @@ function renderStats(alumni) {
 }
 
 async function start() {
-  const [alumni, projects] = await Promise.all([getAlumni(), getProjects()]);
+  const [alumni, projects] = await Promise.all([withTimeout(getAlumni(), []), withTimeout(getProjects(), [])]);
   renderStats(alumni);
   const browser = peopleBrowser(box, { showBatch: true, emptyText: 'Alumni will be listed here as batches graduate.' });
 

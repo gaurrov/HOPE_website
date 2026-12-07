@@ -1,6 +1,7 @@
 // One batch's own page: /batches/<slug>/ (e.g. /batches/elite/). The slug comes from the address.
 import { initInner, batchCard } from './inner.js';
-import { getBatches, getBatchStats, getStudents, getProjects, formatDate } from '../lib/data.js';
+import { getBatches, getBatchStats, getStudents, getProjects, formatDate, withTimeout } from '../lib/data.js';
+import { emptyState } from '../lib/render.js';
 import { peopleBrowser, projectCards, placementsBoard } from '../lib/people.js';
 
 const title = document.querySelector('.page__title');
@@ -47,9 +48,10 @@ function notFound(batches) {
 }
 
 async function start() {
-  const [batches, stats] = await Promise.all([getBatches(), getBatchStats()]);
+  const [batches, stats] = await Promise.all([withTimeout(getBatches(), []), withTimeout(getBatchStats(), {})]);
   const batch = batches.find((b) => b.slug === wanted);
 
+  // The details were invisible (but laid out) until now, so filling them in moves nothing on screen
   const others = batch ? batches.filter((b) => b.id !== batch.id) : notFound(batches);
   if (batch) {
     title.textContent = batch.name;
@@ -57,13 +59,20 @@ async function start() {
     dates.textContent = [formatDate(batch.starts_on), formatDate(batch.ends_on)].filter(Boolean).join(' to ');
     desc.textContent = batch.description || '';
   }
-  if (others.length) {
+  if (!batch && !others.length) {
+    dates.textContent = 'Batches will appear here once they are added.';
+    document.querySelector('.page__title').after(emptyState('Batches will appear here once they are added.'));
+  }
+  document.querySelectorAll('.is-pending').forEach((n) => n.classList.remove('is-pending'));
+  // "Other batches" is unhidden last so it doesn't jump down while the students load
+  const showOthers = () => {
+    if (!others.length) return;
     const box = document.querySelector('.others');
-    box.hidden = false;
     if (!batch) box.querySelector('.others__title').textContent = 'HOPE batches';
     box.querySelector('.bcards').replaceChildren(...others.map((b) => batchCard(b, stats[b.id])));
-  }
-  if (!batch) return;
+    box.hidden = false;
+  };
+  if (!batch) return showOthers();
 
   tabs.forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
   document.querySelector('.ptabs').addEventListener('keydown', (e) => {
@@ -76,7 +85,7 @@ async function start() {
 
   const browser = peopleBrowser(panels.students, { emptyText: 'Students for this batch will be listed here soon.' });
   document.querySelectorAll('[data-stat]').forEach((dd) => (dd.textContent = '...'));
-  const [students, projects] = await Promise.all([getStudents(batch.id), getProjects(batch.id)]);
+  const [students, projects] = await Promise.all([withTimeout(getStudents(batch.id), []), withTimeout(getProjects(batch.id), [])]);
   const placed = students.filter((s) => s.company);
   const top = Math.max(...placed.map((s) => Number(s.package_lpa) || 0), 0);
   setStat('students', students.length);
@@ -92,6 +101,7 @@ async function start() {
   projectCards(panels.projects, projects, openById);
   placementsBoard(panels.placements, students, (s) => browser.open(s));
   showTab(['projects', 'placements'].includes(params.get('tab')) ? params.get('tab') : 'students');
+  showOthers();
 }
 
 initInner();

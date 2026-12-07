@@ -28,18 +28,12 @@
         </div>
       </section>
 
-      <!-- ============ About ============ -->
-      <section class="about" id="about" aria-labelledby="about-title">
-        <div class="about__inner">
-          <h2 id="about-title">Learn to code the way engineers do. Every week, in the lab.</h2>
-          <p>Selected students train together in batches, with weekly sessions in the lab covering programming foundations, data structures and algorithms, web development, competitive programming and placement preparation.</p>
-        </div>
-      </section>
-
       <!-- ============ HOPE in numbers (live from the database) ============ -->
-      <section class="numbers" id="numbers" aria-labelledby="numbers-title">
-        <h2 id="numbers-title">HOPE in numbers</h2>
-        <p class="section-note">Taken from the batch records.</p>
+      <section class="numbers band" id="numbers" aria-labelledby="numbers-title">
+        <div class="numbers__head">
+          <h2 id="numbers-title">HOPE in numbers</h2>
+          <p class="section-note">Taken from the batch records.</p>
+        </div>
         <dl class="stats stats--home">
           <div class="stat"><dt>Students trained</dt><dd data-num="students">-</dd></div>
           <div class="stat"><dt>Placed or working</dt><dd data-num="placed">-</dd></div>
@@ -52,39 +46,40 @@
         </dl>
       </section>
 
-      <!-- ============ Tracks ============ -->
+      <!-- ============ About ============ -->
+      <section class="about" id="about" aria-labelledby="about-title">
+        <div class="about__inner">
+          <p class="eyebrow">About HOPE</p>
+          <div class="about__body">
+            <h2 id="about-title">Learn to code the way engineers do. Every week, in the lab.</h2>
+            <p>Selected students train together in batches, with weekly sessions in the lab covering programming foundations, data structures and algorithms, web development, competitive programming and placement preparation.</p>
+            <p>The college selects each batch and assigns its mentors. Faculty from the department teach, and HOPE alumni return to run interview sessions.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Tracks (numbered programme list) ============ -->
       <section class="tracks" id="tracks" aria-labelledby="tracks-title">
-        <h2 id="tracks-title">What you'll learn</h2>
-        <div class="tracks__grid">
-          <article class="track">
-            <div class="frame" data-photo="track-foundations" data-alt="" data-label="Foundations class"></div>
-            <div class="track__body"><h3>Programming foundations</h3><p>C and Python, from your first printf to pointers, files and debugging.</p></div>
-          </article>
-          <article class="track">
-            <div class="frame" data-photo="track-dsa" data-alt="" data-label="DSA session"></div>
-            <div class="track__body"><h3>Data structures and algorithms</h3><p>Arrays to graphs, solved the way interviewers ask them.</p></div>
-          </article>
-          <article class="track">
-            <div class="frame" data-photo="track-web" data-alt="" data-label="Web dev workshop"></div>
-            <div class="track__body"><h3>Web development</h3><p>HTML to full-stack apps that you deploy yourself.</p></div>
-          </article>
-          <article class="track">
-            <div class="frame" data-photo="track-cp" data-alt="" data-label="Contest night"></div>
-            <div class="track__body"><h3>Competitive programming</h3><p>Weekly contests, editorials and a leaderboard that resets every semester.</p></div>
-          </article>
-          <article class="track">
-            <div class="frame" data-photo="track-projects" data-alt="" data-label="Hackathon demo"></div>
-            <div class="track__body"><h3>Projects and hackathons</h3><p>Build in teams, ship something real, and present it to a panel.</p></div>
-          </article>
-          <article class="track">
-            <div class="frame" data-photo="track-placement" data-alt="" data-label="Mock interview"></div>
-            <div class="track__body"><h3>Placement prep</h3><p>Mock interviews, aptitude practice and resume reviews before campus season.</p></div>
-          </article>
+        <div class="tracks__inner">
+          <div class="tracks__intro">
+            <p class="eyebrow">The programme</p>
+            <h2 id="tracks-title">What you'll learn</h2>
+            <p class="section-note">Six tracks, taught in order across a batch. Each one ends with something you have built or solved yourself.</p>
+          </div>
+          <ol class="tracks__list">
+            <li class="track"><span class="track__no" aria-hidden="true">01</span><h3>Programming foundations</h3><p>C and Python, from your first printf to pointers, files and debugging.</p></li>
+            <li class="track"><span class="track__no" aria-hidden="true">02</span><h3>Data structures and algorithms</h3><p>Arrays to graphs, solved the way interviewers ask them.</p></li>
+            <li class="track"><span class="track__no" aria-hidden="true">03</span><h3>Web development</h3><p>HTML to full-stack apps that you deploy yourself.</p></li>
+            <li class="track"><span class="track__no" aria-hidden="true">04</span><h3>Competitive programming</h3><p>Weekly contests, editorials and a leaderboard that resets every semester.</p></li>
+            <li class="track"><span class="track__no" aria-hidden="true">05</span><h3>Projects and hackathons</h3><p>Build in teams, ship something real, and present it to a panel.</p></li>
+            <li class="track"><span class="track__no" aria-hidden="true">06</span><h3>Placement prep</h3><p>Mock interviews, aptitude practice and resume reviews before campus season.</p></li>
+          </ol>
         </div>
       </section>
 
       <!-- ============ Batches (two panels filled from the batches table) ============ -->
-      <section class="split" id="batches" aria-labelledby="batches-title">
+      <section class="split band" id="batches" aria-labelledby="batches-title">
+        <p class="eyebrow">The batches</p>
         <h2 id="batches-title">Two batches. One goal.</h2>
         <div class="split__grid">
           <a class="split__panel" href="/batches/elite/">
@@ -110,6 +105,7 @@
 
       <!-- ============ Top placements (students marked by admins) ============ -->
       <section class="placements" id="placements" aria-labelledby="placements-title">
+        <p class="eyebrow">Outcomes</p>
         <h2 id="placements-title">Top placements</h2>
         <p class="section-note">HOPE students who landed the biggest offers.</p>
         <ul class="placements__wall"></ul>
@@ -140,6 +136,7 @@
 
       <!-- ============ Mentors (cards rendered from Supabase; managed in the admin area) ============ -->
       <section class="mentors" id="mentors" aria-labelledby="mentors-title">
+        <p class="eyebrow">People</p>
         <h2 id="mentors-title">Meet the mentors</h2>
         <p class="section-note">Mentors are assigned by the college for each batch.</p>
         <ul class="mentors__grid"></ul>
@@ -164,7 +161,11 @@
 
       <!-- ============ FAQ ============ -->
       <section class="faq" id="faq" aria-labelledby="faq-title">
-        <h2 id="faq-title">Questions</h2>
+        <div class="faq__inner">
+        <div class="faq__intro">
+          <p class="eyebrow">Good to know</p>
+          <h2 id="faq-title">Questions</h2>
+        </div>
         <div class="faq__list">
           <details class="faq__item">
             <summary>What is HOPE?</summary>
@@ -190,6 +191,7 @@
             <summary>How do I contact the coordinators?</summary>
             <p>Email %CONTACT_EMAIL%. The coordinators reply within a few working days.</p>
           </details>
+        </div>
         </div>
       </section>
     </main>

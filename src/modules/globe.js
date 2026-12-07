@@ -211,6 +211,9 @@ function tangents(n) {
  */
 export function createGlobe(stage, { cities, lite, onChange, onStudent, label }) {
   let renderer;
+  // Probe first: THREE logs a console error when it can't make a context, and the fallback handles that case
+  const probe = document.createElement('canvas');
+  if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return null;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch {
