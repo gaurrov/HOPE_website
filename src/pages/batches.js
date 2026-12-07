@@ -7,9 +7,9 @@ async function start() {
   const box = document.querySelector('.bcards');
   const [batches, stats] = await Promise.all([getBatches(), getBatchStats()]);
   box.replaceChildren(
-    ...(batches.length ? batches.map((b, i) => batchCard(b, stats[b.id], i)) : [emptyState('Batches will appear here once they are added.')]),
+    ...(batches.length ? batches.map((b) => batchCard(b, stats[b.id])) : [emptyState('Batches will appear here once they are added.')]),
   );
-  await initInner();
 }
 
+initInner();
 start();

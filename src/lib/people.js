@@ -4,13 +4,12 @@ import gsap from 'gsap';
 import { el, safeUrl, emptyState } from './render.js';
 import { employmentLine, formatPackage } from './data.js';
 import { recordFrame, fillAllFrames, initials } from '../frames.js';
-import { tilt } from '../modules/interact.js';
 
 const lite = () => document.documentElement.classList.contains('lite');
 
 function deal(nodes) {
   if (lite() || !nodes.length) return;
-  gsap.from(nodes, { y: 50, autoAlpha: 0, duration: 0.6, stagger: { each: 0.03, max: 0.5 }, ease: 'power3.out' });
+  gsap.from(nodes, { autoAlpha: 0, y: 8, duration: 0.3, stagger: { each: 0.02, max: 0.3 }, ease: 'power2.out' });
 }
 
 function tags(list, cls = 'tags', limit = Infinity) {
@@ -24,14 +23,14 @@ function tags(list, cls = 'tags', limit = Infinity) {
 export function openProfile(s, projects = []) {
   const dialog = el('dialog', 'event-panel profile');
   dialog.setAttribute('aria-label', `${s.full_name}, profile`);
-  const close = el('button', 'icon-btn icon-btn--round event-panel__close');
+  const close = el('button', 'icon-btn event-panel__close');
   close.type = 'button';
   close.setAttribute('aria-label', 'Close');
   close.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   close.addEventListener('click', () => dialog.close());
 
   const head = el('div', 'profile__head');
-  head.append(recordFrame({ path: s.photo_path, label: 'Photo', alt: s.full_name, className: 'profile__photo', initialsOf: s.full_name }));
+  head.append(recordFrame({ path: s.photo_path, alt: s.full_name, className: 'profile__photo', initialsOf: s.full_name }));
   const who = el('div', 'profile__who');
   who.append(el('h3', 'profile__name', s.full_name));
   who.append(el('p', 'profile__batch', [s.batch?.name, s.is_alumni ? 'Alumni' : 'In training'].filter(Boolean).join(', ')));
@@ -81,12 +80,12 @@ export function openProfile(s, projects = []) {
 }
 
 // ---------- Cards and rows ----------
-function studentCard(s, i, showBatch, onOpen) {
+function studentCard(s, showBatch, onOpen) {
   const li = el('li', 'person');
   const btn = el('button', 'person__btn');
   btn.type = 'button';
   btn.setAttribute('aria-label', `${s.full_name}. Open profile`);
-  btn.append(recordFrame({ path: s.photo_path, label: 'Photo', alt: '', i, initialsOf: s.full_name }));
+  btn.append(recordFrame({ path: s.photo_path, alt: '', initialsOf: s.full_name }));
   if (s.package_lpa != null) btn.firstChild.append(el('span', 'person__badge', formatPackage(s.package_lpa)));
   if (s.is_featured) btn.firstChild.append(el('span', 'person__star', 'Top placement'));
   btn.append(el('span', 'person__name', s.full_name));
@@ -96,17 +95,16 @@ function studentCard(s, i, showBatch, onOpen) {
   if (s.skills?.length) btn.append(tags(s.skills, 'tags tags--small', 3));
   btn.addEventListener('click', () => onOpen(s));
   li.append(btn);
-  tilt(li, btn.querySelector('.frame'));
   return li;
 }
 
-function studentRow(s, i, showBatch, onOpen) {
+function studentRow(s, showBatch, onOpen) {
   const li = el('li', 'row');
   const btn = el('button', 'row__btn');
   btn.type = 'button';
   btn.setAttribute('aria-label', `${s.full_name}. Open profile`);
   btn.append(
-    recordFrame({ path: s.photo_path, label: 'Photo', alt: '', i, className: 'row__avatar', initialsOf: s.full_name }),
+    recordFrame({ path: s.photo_path, alt: '', className: 'row__avatar', initialsOf: s.full_name }),
     el('span', 'row__name', s.full_name),
     el('span', 'row__batch', showBatch ? s.batch?.name || '' : (s.skills || []).slice(0, 3).join(', ')),
     el('span', 'row__job', employmentLine(s) || (s.is_alumni ? 'Alumni' : 'In training')),
@@ -219,7 +217,7 @@ export function peopleBrowser(root, { showBatch = false, emptyText = 'No student
       return;
     }
     const make = state.view === 'list' ? studentRow : studentCard;
-    results.replaceChildren(...list.map((s, i) => make(s, i, showBatch, open)));
+    results.replaceChildren(...list.map((s) => make(s, showBatch, open)));
     fillAllFrames(results);
     if (animate) deal([...results.children]);
   }
@@ -245,9 +243,9 @@ export function projectCards(box, projects, onMember) {
     return;
   }
   box.replaceChildren(
-    ...projects.map((p, i) => {
+    ...projects.map((p) => {
       const card = el('article', 'project');
-      if (p.image_path) card.append(recordFrame({ path: p.image_path, label: 'Project', alt: '', i, className: 'project__img' }));
+      if (p.image_path) card.append(recordFrame({ path: p.image_path, alt: '', className: 'project__img' }));
       const top = el('p', 'project__kind', p.kind === 'individual' ? 'Individual project' : 'Group project');
       if (p.is_featured) top.append(el('span', 'project__featured', 'Featured'));
       card.append(top, el('h3', 'project__title', p.title));
@@ -315,5 +313,4 @@ export function placementsBoard(box, students, onOpen) {
     list.append(li);
   });
   box.replaceChildren(companies, list);
-  if (!lite()) gsap.from(list.querySelectorAll('.board__bar'), { scaleX: 0, transformOrigin: 'left', duration: 0.9, stagger: 0.04, ease: 'power3.out' });
 }

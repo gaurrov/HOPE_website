@@ -11,6 +11,15 @@ async function run(query, fallback = []) {
   return data ?? fallback;
 }
 
+// Resolve with `fallback` if a request takes longer than `ms` or fails, so a slow network never holds the page
+export function withTimeout(promise, fallback, ms = 2500) {
+  let timer;
+  const late = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(fallback), ms);
+  });
+  return Promise.race([Promise.resolve(promise).catch(() => fallback), late]).finally(() => clearTimeout(timer));
+}
+
 // Stand-in photos from public/photos for sample rows, until the college's real photos arrive.
 // Only rows flagged is_sample get one, so a real record never shows a stock image.
 const standIn = (kind, count, n) => `/photos/${kind}-${String((n % count) + 1).padStart(2, '0')}.jpg`;

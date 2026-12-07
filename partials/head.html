@@ -1,0 +1,15 @@
+<meta name="theme-color" content="#FAFAF8" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<!--@include fonts-->
+<script>
+  // Decide lite mode before first paint so nothing flashes.
+  (function () {
+    // A stored choice wins; otherwise follow the OS reduced-motion setting
+    var stored = null;
+    try { stored = localStorage.getItem('hope-lite'); } catch (e) {}
+    var lite = stored === null ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : stored === '1';
+    document.documentElement.classList.add(lite ? 'lite' : 'full');
+  })();
+</script>
+<!-- Smooth cross-fade between pages (styles in base.css). Inline so it is in place before the first paint. -->
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>

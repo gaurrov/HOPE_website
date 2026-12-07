@@ -23,10 +23,10 @@ export function emptyState(text) {
   return el('p', 'empty', text);
 }
 
-export function mentorCard(m, i) {
+export function mentorCard(m) {
   const li = el('li', 'mentor');
   li.append(
-    recordFrame({ path: m.photo_path, label: 'Portrait', alt: m.full_name, i }),
+    recordFrame({ path: m.photo_path, alt: m.full_name, initialsOf: m.full_name }),
     el('p', 'mentor__name', m.full_name),
     el('p', 'mentor__role', [m.role, m.department].filter(Boolean).join(', ')),
   );
@@ -40,34 +40,33 @@ export function mentorCard(m, i) {
 }
 
 // Student or alumni card: photo, name, optional batch, and where they are placed or working
-export function personCard(s, i, { showBatch = false } = {}) {
+export function personCard(s, { showBatch = false } = {}) {
   const li = el('li', 'person');
-  li.append(recordFrame({ path: s.photo_path, label: 'Photo', alt: s.full_name, i }), el('p', 'person__name', s.full_name));
+  li.append(recordFrame({ path: s.photo_path, alt: s.full_name, initialsOf: s.full_name }), el('p', 'person__name', s.full_name));
   if (showBatch && s.batch) li.append(el('p', 'person__batch', s.batch.name));
   const job = employmentLine(s);
   if (job) li.append(el('p', 'person__job', job));
   return li;
 }
 
-// Top placements: big portrait, details revealed on hover (always visible on touch screens)
-export function placementCard(s, i) {
+// Top placements: portrait with the name, company, package and batch always visible below it
+export function placementCard(s) {
   const li = el('li', 'placement');
-  const frame = recordFrame({ path: s.photo_path, label: 'Photo', alt: s.full_name, i, className: 'placement__photo' });
+  const frame = recordFrame({ path: s.photo_path, alt: '', className: 'placement__photo', initialsOf: s.full_name });
   const info = el('div', 'placement__info');
   info.append(el('p', 'placement__name', s.full_name));
   if (s.company) info.append(el('p', 'placement__company', s.company));
   const extra = [formatPackage(s.package_lpa), s.batch?.name].filter(Boolean).join(', ');
   if (extra) info.append(el('p', 'placement__extra', extra));
-  frame.append(info);
-  li.append(frame);
+  li.append(frame, info);
   return li;
 }
 
 // HOPE team member (admin shown on the site)
-export function teamCard(a, i) {
+export function teamCard(a) {
   const li = el('li', 'member');
   li.append(
-    recordFrame({ path: a.photo_path, label: 'Portrait', alt: a.full_name, i }),
+    recordFrame({ path: a.photo_path, alt: a.full_name, initialsOf: a.full_name }),
     el('p', 'member__name', a.full_name),
     el('p', 'member__role', a.designation || 'HOPE coordinator'),
   );

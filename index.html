@@ -4,282 +4,171 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>HOPE | House of Programming Expertise</title>
-    <meta name="description" content="HOPE, the House of Programming Expertise, is the programming training house of Your College. Tracks in foundations, DSA, web development, competitive programming and placement prep." />
-    <meta name="theme-color" content="#000000" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap"
-    />
-    <script>
-      // Decide lite mode before first paint so nothing flashes.
-      (function () {
-        // A stored choice wins; otherwise follow the OS reduced-motion setting
-        var stored = null;
-        try { stored = localStorage.getItem('hope-lite'); } catch (e) {}
-        var lite = stored === null ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : stored === '1';
-        document.documentElement.classList.add(lite ? 'lite' : 'full');
-      })();
-    </script>
-    <noscript><style>.intro { display: none !important; }</style></noscript>
-    <!-- Smooth cross-fade between pages (styles in base.css). Inline so it is in place before the first paint. -->
-    <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    <meta name="description" content="HOPE, the House of Programming Expertise, is the programming training house of St. Joseph's College of Engineering. Tracks in foundations, DSA, web development, competitive programming and placement prep." />
+    <!--@include head-->
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-
-    <!-- ============ Intro gate ============ -->
-    <div class="intro" id="intro" role="status" aria-label="Loading HOPE">
-      <div class="tunnel" aria-hidden="true"><canvas class="intro__speed"></canvas><div class="tunnel__track"></div></div>
-      <div class="intro__paper"></div>
-      <div class="intro__stage">
-        <div class="wordmark intro__mark" aria-hidden="true">
-          <span class="l l-h">H</span><span class="l l-o">O</span><span class="l l-p">P</span><span class="l l-e">E</span>
-        </div>
-        <!-- Boot log: real data requests printed as they finish (src/modules/bootlog.js) -->
-        <div class="boot" aria-hidden="true">
-          <p class="boot__prompt"></p>
-          <ol class="boot__lines"></ol>
-          <p class="boot__bar"></p>
-        </div>
-      </div>
-    </div>
-
-    <!-- ============ Fixed chrome ============ -->
-    <header class="site-head">
-      <a class="site-head__logo wordmark" href="#top" aria-label="HOPE home">
-        <span class="t-h">H</span><span class="t-o">O</span><span class="t-p">P</span><span class="t-e">E</span>
-      </a>
-      <div class="site-head__right">
-        <nav class="site-nav" aria-label="Pages">
-          <a href="#top" aria-current="page">Home</a>
-          <a href="/batches/">Batches</a>
-          <a href="/alumni/">Alumni</a>
-          <a href="/companies/">Companies</a>
-          <a href="#events">Events</a>
-          <a href="#mentors">Mentors</a>
-        </nav>
-        <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <nav class="menu" id="menu" aria-label="Main" hidden>
-      <div class="menu__group">
-        <p class="menu__label">Pages</p>
-        <ul>
-          <li><a href="#top" aria-current="page">Home</a></li>
-          <li><a href="/batches/">Batches</a></li>
-          <li><a href="/alumni/">Alumni</a></li>
-          <li><a href="/companies/">Companies</a></li>
-        </ul>
-      </div>
-      <div class="menu__group menu__group--small">
-        <p class="menu__label">On the home page</p>
-        <ul>
-          <li><a href="#tracks">What you'll learn</a></li>
-          <li><a href="#events">Events</a></li>
-          <li><a href="#batches">The two batches</a></li>
-          <li><a href="#placements">Top placements</a></li>
-          <li><a href="#mentors">Mentors</a></li>
-          <li><a href="#faq">Questions</a></li>
-        </ul>
-      </div>
-      <a class="menu__mail" href="mailto:hope@yourcollege.edu">hope@yourcollege.edu</a>
-    </nav>
-
-    <div class="progress" aria-hidden="true"><div class="progress__fill"></div></div>
+    <!--@include header-->
 
     <main id="main">
       <!-- ============ Hero ============ -->
-      <section class="hero" id="top" data-step>
-        <div class="ring" aria-hidden="true"><div class="ring__tilt"><div class="ring__spin"></div></div></div>
-        <div class="hero__content">
-          <h1 class="wordmark wordmark--3d hero__mark" aria-label="HOPE">
-            <span class="l l-h" data-c="H" aria-hidden="true">H</span><span class="l l-o" data-c="O" aria-hidden="true">O</span><span class="l l-p" data-c="P" aria-hidden="true">P</span><span class="l l-e" data-c="E" aria-hidden="true">E</span>
-          </h1>
-          <p class="hero__sub">House of Programming Expertise </p>
+      <section class="hero" id="top">
+        <div class="hero__inner">
+          <div class="hero__text">
+            <p class="eyebrow">St. Joseph's College of Engineering, Chennai</p>
+            <h1>House of Programming Expertise</h1>
+            <p class="lead">HOPE is the programming training house of St. Joseph's College of Engineering. Selected students train together in batches, with weekly sessions in the lab, and graduate ready for placements.</p>
+            <div class="hero__actions">
+              <a class="btn" href="/batches/">See the batches</a>
+              <a class="btn btn--ghost" href="/alumni/">Meet the alumni</a>
+            </div>
+          </div>
+          <div data-photo="gallery-01" data-alt="Students working in the HOPE lab" class="hero__photo"></div>
         </div>
-        <a class="icon-btn icon-btn--round hero__down" href="#about" aria-label="Scroll to the next section">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
       </section>
 
-      <!-- ============ Statement ============ -->
-      <section class="statement" id="about" data-step>
-        <h2 class="statement__text">
-          Learn to code the way engineers do. Every week, in the lab.
-        </h2>
-        <div class="statement__glyphs" aria-hidden="true">
-          <span class="glyph glyph--3d t-h" style="left:7%;top:16%;--d:1.25;--r:-14;--bob:5.5s"><span class="glyph__bob">{</span></span>
-          <span class="glyph glyph--3d glyph--far t-o" style="left:20%;top:74%;--d:0.6;--r:22;--bob:6.5s"><span class="glyph__bob">;</span></span>
-          <span class="glyph glyph--3d t-p" style="left:76%;top:12%;--d:0.95;--r:-6;--bob:4.8s"><span class="glyph__bob">&lt;/&gt;</span></span>
-          <span class="glyph glyph--3d t-e" style="left:86%;top:62%;--d:1.35;--r:12;--bob:6s"><span class="glyph__bob">}</span></span>
-          <span class="glyph glyph--3d glyph--far t-h" style="left:10%;top:50%;--d:0.5;--r:-24;--bob:7s"><span class="glyph__bob">=&gt;</span></span>
-          <span class="glyph glyph--3d t-o" style="left:62%;top:80%;--d:1.05;--r:8;--bob:5.2s"><span class="glyph__bob">#</span></span>
-          <span class="glyph glyph--3d glyph--far t-p" style="left:42%;top:6%;--d:0.55;--r:30;--bob:6.8s"><span class="glyph__bob">( )</span></span>
-          <span class="glyph glyph--3d glyph--far t-e" style="left:90%;top:30%;--d:0.6;--r:-10;--bob:5.8s"><span class="glyph__bob">[ ]</span></span>
+      <!-- ============ About ============ -->
+      <section class="about" id="about" aria-labelledby="about-title">
+        <div class="about__inner">
+          <h2 id="about-title">Learn to code the way engineers do. Every week, in the lab.</h2>
+          <p>Selected students train together in batches, with weekly sessions in the lab covering programming foundations, data structures and algorithms, web development, competitive programming and placement preparation.</p>
         </div>
       </section>
 
       <!-- ============ HOPE in numbers (live from the database) ============ -->
-      <section class="numbers" id="numbers" data-step aria-labelledby="numbers-title">
-        <h2 class="section-title split-lines" id="numbers-title">HOPE in numbers</h2>
-        <p class="mentors__note">Taken from the batch records.</p>
+      <section class="numbers" id="numbers" aria-labelledby="numbers-title">
+        <h2 id="numbers-title">HOPE in numbers</h2>
+        <p class="section-note">Taken from the batch records.</p>
         <dl class="stats stats--home">
-          <div class="stat"><dt>Students trained</dt><dd data-num="students">0</dd></div>
-          <div class="stat"><dt>Placed or working</dt><dd data-num="placed">0</dd></div>
-          <div class="stat"><dt>Top package</dt><dd data-num="top_package" data-suffix=" LPA">0</dd></div>
-          <div class="stat"><dt>Average package</dt><dd data-num="avg_package" data-suffix=" LPA">0</dd></div>
-          <div class="stat"><dt>Companies hiring</dt><dd data-num="companies">0</dd></div>
-          <div class="stat"><dt>Projects built</dt><dd data-num="projects">0</dd></div>
-          <div class="stat"><dt>Events held</dt><dd data-num="events_held">0</dd></div>
-          <div class="stat"><dt>Certifications earned</dt><dd data-num="certifications">0</dd></div>
+          <div class="stat"><dt>Students trained</dt><dd data-num="students">-</dd></div>
+          <div class="stat"><dt>Placed or working</dt><dd data-num="placed">-</dd></div>
+          <div class="stat"><dt>Top package</dt><dd data-num="top_package" data-suffix=" LPA">-</dd></div>
+          <div class="stat"><dt>Average package</dt><dd data-num="avg_package" data-suffix=" LPA">-</dd></div>
+          <div class="stat"><dt>Companies hiring</dt><dd data-num="companies">-</dd></div>
+          <div class="stat"><dt>Projects built</dt><dd data-num="projects">-</dd></div>
+          <div class="stat"><dt>Events held</dt><dd data-num="events_held">-</dd></div>
+          <div class="stat"><dt>Certifications earned</dt><dd data-num="certifications">-</dd></div>
         </dl>
       </section>
 
-      <!-- ============ Tracks (horizontal) ============ -->
-      <section class="tracks" id="tracks" data-step>
-        <div class="tracks__pin">
-          <div class="tracks__strip">
-            <h2 class="tracks__title split-chars">What you'll learn</h2>
-            <article class="track">
-              <div class="frame frame--shade" data-photo="track-foundations" data-label="Foundations class" data-tone="h"></div>
-              <div class="track__body"><h3>Programming foundations</h3><p>C and Python, from your first printf to pointers, files and debugging.</p></div>
-            </article>
-            <article class="track">
-              <div class="frame frame--shade" data-photo="track-dsa" data-label="DSA session" data-tone="o"></div>
-              <div class="track__body"><h3>Data structures and algorithms</h3><p>Arrays to graphs, solved the way interviewers ask them.</p></div>
-            </article>
-            <article class="track">
-              <div class="frame frame--shade" data-photo="track-web" data-label="Web dev workshop" data-tone="p"></div>
-              <div class="track__body"><h3>Web development</h3><p>HTML to full-stack apps that you deploy yourself.</p></div>
-            </article>
-            <article class="track">
-              <div class="frame frame--shade" data-photo="track-cp" data-label="Contest night" data-tone="e"></div>
-              <div class="track__body"><h3>Competitive programming</h3><p>Weekly contests, editorials and a leaderboard that resets every semester.</p></div>
-            </article>
-            <article class="track">
-              <div class="frame frame--shade" data-photo="track-projects" data-label="Hackathon demo" data-tone="h"></div>
-              <div class="track__body"><h3>Projects and hackathons</h3><p>Build in teams, ship something real, and present it to a panel.</p></div>
-            </article>
-            <article class="track">
-              <div class="frame frame--shade" data-photo="track-placement" data-label="Mock interview" data-tone="o"></div>
-              <div class="track__body"><h3>Placement prep</h3><p>Mock interviews, aptitude practice and resume reviews before campus season.</p></div>
-            </article>
-          </div>
+      <!-- ============ Tracks ============ -->
+      <section class="tracks" id="tracks" aria-labelledby="tracks-title">
+        <h2 id="tracks-title">What you'll learn</h2>
+        <div class="tracks__grid">
+          <article class="track">
+            <div class="frame" data-photo="track-foundations" data-alt="" data-label="Foundations class"></div>
+            <div class="track__body"><h3>Programming foundations</h3><p>C and Python, from your first printf to pointers, files and debugging.</p></div>
+          </article>
+          <article class="track">
+            <div class="frame" data-photo="track-dsa" data-alt="" data-label="DSA session"></div>
+            <div class="track__body"><h3>Data structures and algorithms</h3><p>Arrays to graphs, solved the way interviewers ask them.</p></div>
+          </article>
+          <article class="track">
+            <div class="frame" data-photo="track-web" data-alt="" data-label="Web dev workshop"></div>
+            <div class="track__body"><h3>Web development</h3><p>HTML to full-stack apps that you deploy yourself.</p></div>
+          </article>
+          <article class="track">
+            <div class="frame" data-photo="track-cp" data-alt="" data-label="Contest night"></div>
+            <div class="track__body"><h3>Competitive programming</h3><p>Weekly contests, editorials and a leaderboard that resets every semester.</p></div>
+          </article>
+          <article class="track">
+            <div class="frame" data-photo="track-projects" data-alt="" data-label="Hackathon demo"></div>
+            <div class="track__body"><h3>Projects and hackathons</h3><p>Build in teams, ship something real, and present it to a panel.</p></div>
+          </article>
+          <article class="track">
+            <div class="frame" data-photo="track-placement" data-alt="" data-label="Mock interview"></div>
+            <div class="track__body"><h3>Placement prep</h3><p>Mock interviews, aptitude practice and resume reviews before campus season.</p></div>
+          </article>
         </div>
       </section>
 
-      <!-- ============ Events: interactive deck over a cursor-reactive glyph field (data from Supabase) ============ -->
-      <section class="events" id="events" data-step aria-labelledby="events-title">
-        <canvas class="events__field" aria-hidden="true"></canvas>
-        <div class="events__inner">
-          <div class="events__head">
-            <h2 class="events__title split-chars" id="events-title">Events</h2>
-            <div class="events__tabs" role="tablist" aria-label="Event lists">
-              <button class="events__tab" role="tab" id="tab-upcoming" aria-controls="deck" aria-selected="true" data-list="upcoming" type="button">Coming up <span class="events__count"></span></button>
-              <button class="events__tab" role="tab" id="tab-past" aria-controls="deck" aria-selected="false" data-list="past" type="button">Past <span class="events__count"></span></button>
-            </div>
-          </div>
-          <p class="events__next" aria-live="off" hidden></p>
-          <div class="deck" id="deck" role="tabpanel" aria-labelledby="tab-upcoming" tabindex="0" data-lenis-prevent-horizontal>
-            <ul class="deck__track"></ul>
-          </div>
-          <div class="deck__controls">
-            <button class="icon-btn icon-btn--round deck__prev" type="button" aria-label="Previous events">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <p class="deck__hint">Drag, swipe or use the arrows. Pick a card for details.</p>
-            <button class="icon-btn icon-btn--round deck__next" type="button" aria-label="Next events">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ Paths ============ -->
-      <section class="paths" id="paths" data-step>
-        <div class="paths__pin">
-          <h2 class="paths__heading">Two batches. One goal.</h2>
-          <span class="glyph glyph--3d glyph--float t-o" aria-hidden="true">{</span>
-          <span class="glyph glyph--3d glyph--float t-e" aria-hidden="true">}</span>
-          <span class="glyph glyph--3d glyph--float t-p" aria-hidden="true">;</span>
-        </div>
-      </section>
-
-      <!-- Two batch panels, filled from the batches table (names, counts, links).
-           Each whole panel is the link to that batch's student list. -->
-      <section class="split" id="batches" data-step aria-label="HOPE batches">
-        <a class="split__panel split__panel--a" href="/batches/elite/">
-          <div class="frame frame--shade" data-photo="split-left" data-label="Batch photo" data-tone="h"></div>
-          <span class="split__word" aria-hidden="true">Elite</span>
-          <div class="split__body">
-            <div class="split__inner">
+      <!-- ============ Batches (two panels filled from the batches table) ============ -->
+      <section class="split" id="batches" aria-labelledby="batches-title">
+        <h2 id="batches-title">Two batches. One goal.</h2>
+        <div class="split__grid">
+          <a class="split__panel" href="/batches/elite/">
+            <div class="frame" data-photo="split-left" data-alt="" data-label="Batch photo"></div>
+            <div class="split__body">
               <h3 class="split__name">HOPE Elite</h3>
-              <div class="split__fold split__fold--desc"><p class="split__desc"></p></div>
+              <p class="split__desc"></p>
               <p class="split__meta"></p>
-              <div class="split__fold split__fold--go"><p class="split__go">See the students</p></div>
+              <p class="split__go">See the students</p>
             </div>
-          </div>
-        </a>
-        <a class="split__panel split__panel--b" href="/batches/batch-2/">
-          <div class="frame frame--shade" data-photo="split-right" data-label="Batch photo" data-tone="e"></div>
-          <span class="split__word" aria-hidden="true">Batch 2</span>
-          <div class="split__body">
-            <div class="split__inner">
+          </a>
+          <a class="split__panel" href="/batches/batch-2/">
+            <div class="frame" data-photo="split-right" data-alt="" data-label="Batch photo"></div>
+            <div class="split__body">
               <h3 class="split__name">HOPE Batch 2</h3>
-              <div class="split__fold split__fold--desc"><p class="split__desc"></p></div>
+              <p class="split__desc"></p>
               <p class="split__meta"></p>
-              <div class="split__fold split__fold--go"><p class="split__go">See the students</p></div>
+              <p class="split__go">See the students</p>
             </div>
-          </div>
-        </a>
+          </a>
+        </div>
       </section>
 
       <!-- ============ Top placements (students marked by admins) ============ -->
-      <section class="placements" id="placements" data-step aria-labelledby="placements-title">
-        <h2 class="section-title split-lines" id="placements-title">Top placements</h2>
-        <p class="mentors__note">HOPE students who landed the biggest offers.</p>
+      <section class="placements" id="placements" aria-labelledby="placements-title">
+        <h2 id="placements-title">Top placements</h2>
+        <p class="section-note">HOPE students who landed the biggest offers.</p>
         <ul class="placements__wall"></ul>
       </section>
 
+      <!-- ============ Events (data from Supabase) ============ -->
+      <section class="events" id="events" aria-labelledby="events-title">
+        <div class="events__head">
+          <h2 id="events-title">Events</h2>
+          <div class="events__tabs" role="tablist" aria-label="Event lists">
+            <button class="events__tab" role="tab" id="tab-upcoming" aria-controls="deck" aria-selected="true" data-list="upcoming" type="button">Coming up <span class="events__count"></span></button>
+            <button class="events__tab" role="tab" id="tab-past" aria-controls="deck" aria-selected="false" data-list="past" type="button">Past <span class="events__count"></span></button>
+          </div>
+        </div>
+        <p class="events__next" aria-live="off" hidden></p>
+        <div class="deck" id="deck" role="tabpanel" aria-labelledby="tab-upcoming" tabindex="0">
+          <ul class="deck__track"></ul>
+        </div>
+        <div class="deck__controls">
+          <button class="icon-btn deck__prev" type="button" aria-label="Previous events">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="icon-btn deck__next" type="button" aria-label="Next events">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </section>
+
       <!-- ============ Mentors (cards rendered from Supabase; managed in the admin area) ============ -->
-      <section class="mentors" id="mentors" data-step>
-        <h2 class="section-title split-lines">Meet the mentors</h2>
-        <p class="mentors__note">Mentors are assigned by the college for each batch.</p>
+      <section class="mentors" id="mentors" aria-labelledby="mentors-title">
+        <h2 id="mentors-title">Meet the mentors</h2>
+        <p class="section-note">Mentors are assigned by the college for each batch.</p>
         <ul class="mentors__grid"></ul>
       </section>
 
       <!-- ============ HOPE team (admins who chose to appear) ============ -->
-      <section class="team" id="team" data-step aria-labelledby="team-title">
-        <h2 class="section-title split-lines" id="team-title">The HOPE team</h2>
-        <p class="mentors__note">The coordinators who run HOPE and keep this site up to date.</p>
+      <section class="team" id="team" aria-labelledby="team-title">
+        <h2 id="team-title">The HOPE team</h2>
+        <p class="section-note">The coordinators who run HOPE and keep this site up to date.</p>
         <ul class="team__grid"></ul>
       </section>
 
       <!-- Company strip: built from where students and alumni are placed or working; hidden until there is data -->
       <section class="alumni" aria-labelledby="alumni-title" hidden>
-        <h2 class="alumni__title" id="alumni-title">Where HOPE students work now</h2>
-        <div class="marquee">
-          <ul class="marquee__list"></ul>
-          <ul class="marquee__list" aria-hidden="true"></ul>
-        </div>
+        <h2 id="alumni-title">Where HOPE students work now</h2>
+        <ul class="marquee__list"></ul>
         <div class="alumni__links">
-          <a class="btn alumni__more" href="/companies/"><span>See them on the globe</span></a>
-          <a class="btn alumni__more" href="/alumni/"><span>Meet the alumni</span></a>
+          <a class="btn btn--ghost" href="/companies/">See them on the globe</a>
+          <a class="btn btn--ghost" href="/alumni/">Meet the alumni</a>
         </div>
       </section>
+
       <!-- ============ FAQ ============ -->
-      <section class="faq" id="faq" data-step aria-labelledby="faq-title">
-        <h2 class="section-title split-lines" id="faq-title">Questions</h2>
+      <section class="faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Questions</h2>
         <div class="faq__list">
           <details class="faq__item">
             <summary>What is HOPE?</summary>
-            <p>HOPE, the House of Programming Expertise, is the programming training house of Your College. Selected students train together in batches, with weekly sessions in the lab covering programming foundations, data structures and algorithms, web development, competitive programming and placement preparation.</p>
+            <p>HOPE, the House of Programming Expertise, is the programming training house of St. Joseph's College of Engineering. Selected students train together in batches, with weekly sessions in the lab covering programming foundations, data structures and algorithms, web development, competitive programming and placement preparation.</p>
           </details>
           <details class="faq__item">
             <summary>How are students selected for a batch?</summary>
@@ -299,33 +188,13 @@
           </details>
           <details class="faq__item">
             <summary>How do I contact the coordinators?</summary>
-            <p>Email hope@yourcollege.edu. The coordinators reply within a few working days.</p>
+            <p>Email %CONTACT_EMAIL%. The coordinators reply within a few working days.</p>
           </details>
         </div>
       </section>
     </main>
 
-    <!-- ============ Footer ============ -->
-    <footer class="foot" id="contact" data-step>
-      <h2 class="foot__title split-lines">Built in the lab</h2>
-      <div class="foot__ctas">
-        <a class="btn" href="/batches/"><span>See the batches</span></a>
-        <a class="btn" href="mailto:hope@yourcollege.edu"><span>Email the coordinators</span></a>
-      </div>
-      <div class="wordmark wordmark--3d foot__mark" aria-hidden="true">
-        <span class="l l-h">H</span><span class="l l-o">O</span><span class="l l-p">P</span><span class="l l-e">E</span>
-      </div>
-      <!-- Social links go here once HOPE has real accounts; links that lead nowhere are worse than none -->
-      <div class="foot__links">
-        <a href="/batches/">Batches</a>
-        <a href="/alumni/">Alumni</a>
-        <a href="/companies/">Companies</a>
-        <a href="mailto:hope@yourcollege.edu">hope@yourcollege.edu</a>
-        <button class="lite-toggle" type="button" aria-pressed="false">Lite version <span class="lite-toggle__state">off</span></button>
-        <button class="term-open" type="button" aria-label="Open the HOPE terminal"><span aria-hidden="true">&gt;_</span> Terminal <kbd>`</kbd></button>
-      </div>
-      <p class="foot__note">HOPE is the programming training house of Your College, run by faculty and students of the Department of Computer Science.</p>
-    </footer>
+    <!--@include footer-->
 
     <script type="module" src="/src/main.js"></script>
   </body>

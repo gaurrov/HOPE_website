@@ -86,7 +86,7 @@ its slot name printed on it, so you can see which slot is which.
 
 | Slots | Where they show | Tips |
 |---|---|---|
-| `gallery-01` … `gallery-12` | Intro letters, photo tunnel, hero ring | Wide event shots and close-ups of people coding. Landscape. |
+| `gallery-01` | Home hero photo (gallery-02 to 12 are currently unused) | Landscape, about 4:3. Hidden if empty. |
 | `track-*` | Cards in "What you'll learn" | Keep the subject in the left half, since text sits bottom-left |
 | `split-left`, `split-right` | The two batch panels (HOPE Elite, HOPE Batch 2) | Left has text at the top left; right has text at the bottom right |
 
@@ -97,37 +97,29 @@ Use JPG or WebP, at least 1600px on the long edge and under 400 KB each.
 
 ## Placeholder text to replace
 
-Search for these in `index.html`: `Your College`, `hope@yourcollege.edu`, the batch dates, and the social
-links (`href="#"`).
+The contact address `hope@yourcollege.edu` is a placeholder: change `CONTACT_EMAIL` in `vite-plugins/partials.js`.
 
 ## Structure
 
 ```
-index.html              all sections, in page order
-src/main.js             boot: lite or full mode, Lenis + GSAP setup
+index.html              home sections, in page order
+partials/               shared head, header (with drawer) and footer, injected by vite-plugins/partials.js
+src/main.js             home boot: data fetch, render, scroll fade-ins
 src/photos.js           photo slot manifest
 src/lib/                Supabase client, public data queries, card builders
-src/pages/              batches and alumni page scripts
+src/pages/              batches, batch, alumni and companies page scripts
 src/admin/              admin area (sign-in, events, students + CSV, batches, mentors, site photos, admins)
-batches/ alumni/ hope-hq/  page HTML for the inner pages and the admin area (batches/view/ is the per-batch page)
+batches/ alumni/ companies/ hope-hq/  page HTML for the inner pages and the admin area (batches/view/ is the per-batch page)
 supabase/               database migration and Edge Function source
-src/frames.js           fills [data-photo] slots
-src/modules/intro.js    glitch loader, zoom through the O, photo tunnel
-src/modules/hero.js     curved photo ring, 3D tilt and letter scatter on scroll
-src/modules/scenes.js   statement, tracks, lab, join and mentors scroll scenes
-src/modules/events.js   event deck: tabs, countdown, drag, details panel, .ics
-src/modules/glyphfield.js  cursor-reactive glyph canvas behind events
-src/modules/interact.js glyphs dodge the cursor, 3D card tilt
-src/modules/terminal.js the backtick terminal
+src/frames.js           fills [data-photo] slots (empty site slots are hidden)
+src/modules/reveal.js   scroll fade-ins and the FAQ behaviour
+src/modules/events.js   event deck: tabs, countdown, details panel, .ics
 src/modules/globe.js    the /companies/ globe: dotted continents, city nodes, arcs, company and student fans
-src/modules/chrome.js   menu, progress bar, prev/next, anchors, lite toggle
-src/styles/             tokens.css, base.css, components.css, sections.css
+src/modules/chrome.js   header state, mobile drawer, lite toggle, hidden admin entry
+src/styles/             tokens.css, base.css, components.css, chrome.css, sections.css, pages.css, globe.css
+public/fonts/           self-hosted Source Serif 4 and Source Sans 3 (OFL)
 reference/screenshots/  captures of the reference site
 ```
 
-**Terminal**: press `` ` `` on any public page (or the footer "Terminal" button) and type `help`. Commands live in `src/modules/terminal.js`.
-
-**Lite mode** (no intro, no pinned scenes) turns on for visitors who use the footer toggle or have
+**Lite mode** (no fade-ins, no transitions) turns on for visitors who use the footer "Reduced motion" toggle or have
 reduced motion set in their OS.
-
-**Intro timing** is set at the top of `src/modules/intro.js`: `GLITCH_MIN` and `GLITCH_MAX` (milliseconds).

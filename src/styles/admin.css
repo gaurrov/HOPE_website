@@ -53,18 +53,18 @@
   cursor: default;
 }
 .abtn--primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 .abtn--primary:hover {
-  background: #d9d9d9;
+  background: var(--accent-hover);
 }
 .abtn--danger {
-  color: #ff8a80;
+  color: var(--error);
 }
 .abtn--danger:hover {
-  border-color: #ff8a80;
+  border-color: var(--error);
 }
 .abtn--small {
   min-height: 32px;
@@ -102,37 +102,20 @@
   padding: var(--gutter) clamp(2rem, 6vw, 6rem);
   overflow: hidden;
   border-right: 1px solid var(--line);
-  background: radial-gradient(70% 50% at 40% 60%, rgb(255 255 255 / 0.06), transparent 70%), var(--paper);
+  background: var(--surface-2);
 }
 .auth__mark {
+  font-family: var(--font-serif);
   font-size: clamp(4.5rem, 11vw, 10rem);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: 0.04em;
   white-space: nowrap;
-  margin-bottom: 0.5em; /* room for the reflection, which takes no space of its own */
-  -webkit-box-reflect: below 0.06em linear-gradient(transparent 45%, rgb(0 0 0 / 0.28));
+  margin-bottom: 0.25em;
 }
 .auth__mark span {
-  position: relative;
   display: inline-block;
-  color: #000;
-  -webkit-text-stroke: 0.03em var(--ink);
-  text-shadow:
-    0.01em 0.01em 0 #d6d6d6, 0.02em 0.02em 0 #b8b8b8, 0.03em 0.03em 0 #999,
-    0.04em 0.04em 0 #7a7a7a, 0.05em 0.05em 0 #5c5c5c;
-}
-.auth__mark span::after {
-  content: attr(data-c);
-  position: absolute;
-  left: 0;
-  top: 0;
-  background: var(--chrome);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-stroke: 0;
-  text-shadow: none;
+  color: var(--accent);
 }
 .auth__tag {
   font-size: 1.5rem;
@@ -172,7 +155,7 @@
   line-height: 1.5;
 }
 .auth__error {
-  color: #ff8a80;
+  color: var(--error);
   font-weight: 600;
   line-height: 1.45;
 }
@@ -181,9 +164,9 @@
 }
 .auth__error:not(:empty) {
   padding: 0.7rem 0.85rem;
-  border: 1px solid rgb(255 138 128 / 0.45);
+  border: 1px solid var(--error);
   border-radius: 10px;
-  background: rgb(255 138 128 / 0.08);
+  background: var(--surface);
 }
 .auth__submit {
   min-height: 48px;
@@ -248,7 +231,7 @@
   outline-offset: -2px;
 }
 .field__caps {
-  color: #ffd27a;
+  color: var(--ink-2);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -381,7 +364,7 @@
   width: min(440px, calc(100% - 2rem));
 }
 .modal::backdrop {
-  background: rgb(0 0 0 / 0.7);
+  background: var(--scrim);
 }
 .modal__title {
   margin-bottom: 1.25rem;
@@ -396,7 +379,7 @@
 }
 .modal__error {
   min-height: 1.2em;
-  color: #ff8a80;
+  color: var(--error);
   font-weight: 600;
 }
 .modal__actions {
@@ -643,11 +626,11 @@
   background: var(--ink);
   color: var(--paper);
   font-weight: 600;
-  box-shadow: 0 10px 30px rgb(13 19 48 / 0.25);
+  box-shadow: var(--shadow-pop);
 }
 .toast--error {
-  background: #ff8a80;
-  color: #000;
+  background: var(--error);
+  color: var(--on-accent);
 }
 
 /* ---------- Small screens: sidebar becomes a top tab row, table rows stack ---------- */

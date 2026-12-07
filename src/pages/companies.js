@@ -191,6 +191,11 @@ async function start() {
   readout.students.textContent = data.cities.reduce((n, c) => n + studentsIn(c), 0);
   show({ level: 'globe' });
 
+  // Phones get the list only: no globe, and the Three.js chunk is never downloaded
+  if (!matchMedia('(min-width: 768px)').matches) {
+    stage.hidden = true;
+    return;
+  }
   const { createGlobe } = await import('../modules/globe.js');
   globe = createGlobe(stage, {
     cities: data.cities,
@@ -199,7 +204,6 @@ async function start() {
     onChange: (state) => show(state),
     onStudent: (s) => openProfile(s),
   });
-  await initInner();
   if (!globe) {
     stage.classList.add('is-flat');
     stage.querySelector('.globe__fallback').hidden = false;
@@ -220,4 +224,5 @@ async function start() {
   globe.intro();
 }
 
+initInner();
 start();

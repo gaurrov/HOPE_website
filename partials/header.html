@@ -1,0 +1,40 @@
+<header class="site-head">
+  <div class="site-head__inner">
+    <a class="site-head__logo" href="/" aria-label="HOPE, home">
+      <span class="site-head__mark">HOPE</span>
+      <span class="site-head__sub">St. Joseph's College of Engineering</span>
+    </a>
+    <nav class="site-nav" aria-label="Pages">
+      <a href="/" data-nav="home">Home</a>
+      <a href="/batches/" data-nav="batches">Batches</a>
+      <a href="/companies/" data-nav="companies">Companies</a>
+      <a href="/alumni/" data-nav="alumni">Alumni</a>
+    </nav>
+    <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+  <div class="menu__scrim" data-close></div>
+  <nav class="menu__panel" aria-label="Main">
+    <button class="icon-btn menu__close" type="button" aria-label="Close menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <ul class="menu__pages">
+      <li><a href="/" data-nav="home">Home</a></li>
+      <li><a href="/batches/" data-nav="batches">Batches</a></li>
+      <li><a href="/companies/" data-nav="companies">Companies</a></li>
+      <li><a href="/alumni/" data-nav="alumni">Alumni</a></li>
+    </ul>
+    <p class="menu__label">On the home page</p>
+    <ul class="menu__more">
+      <li><a href="/#tracks">Programme</a></li>
+      <li><a href="/#events">Events</a></li>
+      <li><a href="/#mentors">Mentors</a></li>
+      <li><a href="/#faq">Questions</a></li>
+    </ul>
+    <a class="menu__mail" href="mailto:%CONTACT_EMAIL%">%CONTACT_EMAIL%</a>
+  </nav>
+</div>

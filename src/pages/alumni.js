@@ -40,7 +40,6 @@ function renderStats(alumni) {
 }
 
 async function start() {
-  await initInner();
   const [alumni, projects] = await Promise.all([getAlumni(), getProjects()]);
   renderStats(alumni);
   const browser = peopleBrowser(box, { showBatch: true, emptyText: 'Alumni will be listed here as batches graduate.' });
@@ -57,4 +56,5 @@ async function start() {
   show('');
 }
 
+initInner();
 start();

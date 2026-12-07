@@ -10,92 +10,92 @@
 }
 
 html {
-  background: var(--bg);
-  color: var(--fg);
+  background: var(--paper);
+  color: var(--ink);
   -webkit-text-size-adjust: 100%;
+  font-synthesis: none;
+  scroll-padding-top: 72px;
 }
 
-/* Smooth page changes: the browser cross-fades from one page to the next instead of cutting,
-   while the top bar stays in place. The opt-in (@view-transition) is an inline <style> in each
-   page's <head> so it is there before first paint. Browsers without it just navigate normally. */
-.site-head {
-  view-transition-name: site-head;
-}
+/* Smooth page changes: the browser cross-fades from one page to the next while the top bar stays put.
+   The opt-in (@view-transition) is an inline <style> in partials/head.html so it is there before first paint. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.35s;
+  animation-duration: 150ms;
   animation-timing-function: ease-out;
 }
-/* Lite mode (footer toggle) means no motion, page changes included */
 html.lite::view-transition-group(*),
 html.lite::view-transition-old(*),
 html.lite::view-transition-new(*) {
   animation: none;
 }
 
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
-/* Full mode shows the progress bar instead of the native scrollbar */
-html.full {
-  scrollbar-width: none;
-}
-html.full::-webkit-scrollbar {
-  display: none;
-}
-
 body {
   margin: 0;
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -12%, rgba(56, 189, 248, 0.28), rgba(99, 102, 241, 0.2) 45%, transparent 75%),
-    radial-gradient(circle 800px at 95% 35%, rgba(139, 92, 246, 0.18), transparent 65%),
-    radial-gradient(circle 750px at 5% 65%, rgba(244, 63, 94, 0.14), transparent 65%),
-    radial-gradient(circle 900px at 50% 105%, rgba(52, 211, 153, 0.16), transparent 70%),
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
-  background-attachment: fixed;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
-  background-position: top center, top right, bottom left, bottom center, 0 0, 0 0;
-  color: var(--fg);
+  background: var(--paper);
+  color: var(--ink-2);
   font-family: var(--font-sans);
-  font-size: var(--step-body);
-  line-height: 1.55;
-  font-optical-sizing: auto;
+  font-size: 1.0625rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
-  width: 100%;
-  max-width: 100vw;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body > main {
+  flex: 1 0 auto;
 }
 
 h1,
 h2,
 h3,
+h4,
 p {
   margin: 0;
 }
 
 h1,
 h2,
-h3,
-.split__word,
-.bcard__word {
-  font-family: var(--font-display);
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--ink);
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+  line-height: 1.2;
+}
+h3 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+h4 {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
 }
 
-h2,
-h3 {
-  font-weight: 720;
-  line-height: 0.98;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
+p {
+  max-width: 68ch;
+}
+
+em,
+i {
+  font-style: normal;
+  font-weight: 600;
+}
+strong,
+b {
+  font-weight: 600;
 }
 
 ul {
@@ -105,7 +105,14 @@ ul {
 }
 
 a {
-  color: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  color: var(--accent-hover);
+  text-decoration-thickness: 2px;
 }
 
 img {
@@ -120,49 +127,60 @@ textarea {
   font: inherit;
   color: inherit;
 }
-/* Native dropdown lists follow the dark theme */
 option {
-  background: var(--bg);
-  color: var(--fg);
-}
-:root {
-  color-scheme: dark;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--h);
-  outline-offset: 3px;
-  border-radius: 6px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .skip {
   position: fixed;
-  left: 1rem;
-  top: -4rem;
+  left: var(--s-4);
+  top: -80px;
   z-index: 1000;
-  padding: 0.6rem 1rem;
-  background: var(--ink);
-  color: var(--paper);
-  border-radius: 8px;
+  padding: var(--s-3) var(--s-4);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--radius);
   font-weight: 600;
+  text-decoration: none;
 }
 .skip:focus {
-  top: 1rem;
+  top: var(--s-4);
+  outline-color: #ffffff;
+  outline-offset: -4px;
 }
 
-/* Token fills as text utilities (glowing quad-colors) */
-.t-h { color: var(--h); text-shadow: 0 0 20px rgba(56, 189, 248, 0.45); }
-.t-o { color: var(--o); text-shadow: 0 0 20px rgba(244, 63, 94, 0.45); }
-.t-p { color: var(--p); text-shadow: 0 0 20px rgba(251, 191, 36, 0.45); }
-.t-e { color: var(--e); text-shadow: 0 0 20px rgba(52, 211, 153, 0.45); }
-
-/* SplitText line masks need room for ascenders and descenders; lines give words a 3D stage */
-.split-line-mask {
-  padding-top: 0.22em;
-  margin-top: -0.22em;
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
-.split-line {
-  perspective: 700px;
+
+/* Lite mode and reduced motion: nothing moves */
+html.lite *,
+html.lite *::before,
+html.lite *::after {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }

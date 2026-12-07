@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
+import { partials } from './vite-plugins/partials.js';
 
 // /batches/<slug>/ (e.g. /batches/elite/) is served by the one batch page in batches/view/.
 // vercel.json does the same rewrite in production; this plugin does it for `vite` and `vite preview`.
@@ -22,7 +23,7 @@ function batchPages() {
 
 // Multi-page build: each folder index.html works on any static server without rewrites.
 export default defineConfig({
-  plugins: [batchPages()],
+  plugins: [partials(import.meta.dirname), batchPages()],
   build: {
     // The globe chunk (Three.js plus world map data) is about 600 kB and loads only on /companies/
     chunkSizeWarningLimit: 700,

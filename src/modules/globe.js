@@ -87,7 +87,7 @@ const dotMaterial = (pr) =>
   new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { uTime: { value: 0 }, uExpand: { value: 0 }, uSize: { value: 7 }, uPR: { value: pr }, uColor: { value: shaderColor('--h') } },
+    uniforms: { uTime: { value: 0 }, uExpand: { value: 0 }, uSize: { value: 7 }, uPR: { value: pr }, uColor: { value: shaderColor('--accent') } },
     vertexShader: /* glsl */ `
       attribute float aRand;
       uniform float uTime, uExpand, uSize, uPR;
@@ -112,31 +112,12 @@ const dotMaterial = (pr) =>
       }`,
   });
 
-// Soft coloured rim, the hologram's glow
-const glowMaterial = () =>
-  new THREE.ShaderMaterial({
-    transparent: true,
-    side: THREE.BackSide,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    uniforms: { uOpacity: { value: 0 }, uColor: { value: shaderColor('--accent-indigo') } },
-    vertexShader: /* glsl */ `
-      varying vec3 vN;
-      void main() { vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */ `
-      uniform float uOpacity;
-      uniform vec3 uColor;
-      varying vec3 vN;
-      void main() { float i = pow(max(0.0, 0.62 - dot(vN, vec3(0.0, 0.0, 1.0))), 3.0); gl_FragColor = vec4(uColor, i * uOpacity); }`,
-  });
-
 // Arc whose light travels from the lab to the city, over and over
 const arcMaterial = (offset) =>
   new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uDraw: { value: 0 }, uOff: { value: offset }, uMotion: { value: 1 }, uFade: { value: 1 }, uColor: { value: shaderColor('--e') } },
+    uniforms: { uTime: { value: 0 }, uDraw: { value: 0 }, uOff: { value: offset }, uMotion: { value: 1 }, uFade: { value: 1 }, uColor: { value: shaderColor('--accent') } },
     vertexShader: /* glsl */ `
       attribute float aT;
       varying float vT;
@@ -198,7 +179,7 @@ function gridLines() {
 // HUD ring with tick marks, outside the globe; it doesn't turn when the globe is dragged
 function hudRing(radius, ticks, tickLen) {
   const group = new THREE.Group();
-  const mat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false });
+  const mat = new THREE.LineBasicMaterial({ color: tokenColor('--rule-strong'), transparent: true, opacity: 0.22, depthWrite: false });
   group.add(new THREE.Line(circle(radius), mat));
   const pts = [];
   for (let i = 0; i < ticks; i++) {
@@ -251,14 +232,12 @@ export function createGlobe(stage, { cities, lite, onChange, onStudent, label })
   const globe = new THREE.Group();
   scene.add(globe);
 
-  // Core sphere hides the dots on the far side; the glow sits just outside it
-  globe.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.985, 64, 64), new THREE.MeshBasicMaterial({ color: tokenColor('--paper') })));
+  // Core sphere hides the dots on the far side
+  globe.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.985, 64, 64), new THREE.MeshBasicMaterial({ color: tokenColor('--surface') })));
   const dots = new THREE.Points(landDots(innerWidth < 720 ? 11000 : 17000), dotMaterial(pr));
   globe.add(dots);
-  const gridMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
+  const gridMat = new THREE.LineBasicMaterial({ color: tokenColor('--rule-strong'), transparent: true, opacity: 0, depthWrite: false });
   globe.add(new THREE.LineSegments(gridLines(), gridMat));
-  const glow = new THREE.Mesh(new THREE.SphereGeometry(R * 1.09, 64, 64), glowMaterial());
-  scene.add(glow);
 
   const hud = new THREE.Group();
   const ringA = hudRing(R * 1.32, 120, 0.018);
@@ -295,8 +274,8 @@ export function createGlobe(stage, { cities, lite, onChange, onStudent, label })
   addLabel('home', label.home(HOME), latLngToVec(HOME.lat, HOME.lng, R * 1.01), null, -1);
 
   // ---------- City nodes and arcs ----------
-  const nodeMat = new THREE.MeshBasicMaterial({ color: tokenColor('--p'), transparent: true, opacity: 1 });
-  const spikeMat = new THREE.LineBasicMaterial({ color: tokenColor('--p'), transparent: true, opacity: 0.85 });
+  const nodeMat = new THREE.MeshBasicMaterial({ color: tokenColor('--accent'), transparent: true, opacity: 1 });
+  const spikeMat = new THREE.LineBasicMaterial({ color: tokenColor('--accent'), transparent: true, opacity: 0.85 });
   const arcs = [];
   const pulses = [];
   const cityNodes = cities.map((city, i) => {
@@ -309,7 +288,7 @@ export function createGlobe(stage, { cities, lite, onChange, onStudent, label })
     node.position.copy(n).multiplyScalar(R + 0.004);
     const pulse = new THREE.Mesh(
       new THREE.RingGeometry(0.014, 0.018, 40),
-      new THREE.MeshBasicMaterial({ color: tokenColor('--p'), transparent: true, side: THREE.DoubleSide, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ color: tokenColor('--accent'), transparent: true, side: THREE.DoubleSide, depthWrite: false }),
     );
     pulse.position.copy(n).multiplyScalar(R + 0.003);
     pulse.lookAt(n.clone().multiplyScalar(3));
@@ -328,7 +307,7 @@ export function createGlobe(stage, { cities, lite, onChange, onStudent, label })
   });
 
   // ---------- Fans: nodes that open out of a city, then out of a company ----------
-  const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false });
+  const lineMat = new THREE.LineBasicMaterial({ color: tokenColor('--rule-strong'), transparent: true, opacity: 0.55, depthWrite: false });
   function makeFan(anchor, normal, entries, { radius, lift, kind, onPick }) {
     const group = new THREE.Group();
     globe.add(group);
@@ -502,8 +481,7 @@ export function createGlobe(stage, { cities, lite, onChange, onStudent, label })
       camera.position.z = fitZ * 1.8;
       const tl = gsap.timeline();
       tl.to(dots.material.uniforms.uExpand, { value: 1, duration: 2.2, ease: 'power2.out' }, 0)
-        .to(gridMat, { opacity: 0.07, duration: 1.2 }, 0.6)
-        .to(glow.material.uniforms.uOpacity, { value: 0.32, duration: 1.4 }, 0.4)
+        .to(gridMat, { opacity: 0.55, duration: 1.2 }, 0.6)
         .from(hud.scale, { x: 0.2, y: 0.2, z: 0.2, duration: 1.6, ease: 'expo.out' }, 0.3)
         .from(ringA.rotation, { z: -2, duration: 2, ease: 'expo.out' }, 0.3)
         .from(ringB.rotation, { z: 2, duration: 2, ease: 'expo.out' }, 0.3)
@@ -514,8 +492,7 @@ export function createGlobe(stage, { cities, lite, onChange, onStudent, label })
     },
     skipIntro() {
       dots.material.uniforms.uExpand.value = 1;
-      gridMat.opacity = 0.07;
-      glow.material.uniforms.uOpacity.value = 0.32;
+      gridMat.opacity = 0.55;
       arcs.forEach((a) => {
         a.material.uniforms.uDraw.value = 1;
         a.material.uniforms.uMotion.value = lite ? 0 : 1;
@@ -586,7 +563,8 @@ export function createGlobe(stage, { cities, lite, onChange, onStudent, label })
   let running = true;
   let visible = true;
   new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(stage);
-  const clock = new THREE.Clock();
+  const t0 = performance.now();
+  let prevT = t0;
   let readout = null;
   api.onReadout = (fn) => (readout = fn);
 
@@ -594,8 +572,10 @@ export function createGlobe(stage, { cities, lite, onChange, onStudent, label })
     if (!running) return;
     requestAnimationFrame(frame);
     if (!visible || document.hidden) return;
-    const dt = Math.min(clock.getDelta(), 0.05);
-    const time = clock.elapsedTime;
+    const now = performance.now();
+    const dt = Math.min((now - prevT) / 1000, 0.05);
+    prevT = now;
+    const time = (now - t0) / 1000;
 
     // Inertia after a drag, then a slow drift on the globe view when left alone
     if (!pointers.size && !flight?.isActive()) {

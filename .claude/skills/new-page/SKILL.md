@@ -1,22 +1,20 @@
 ---
 name: new-page
-description: Checklist for adding a new public page to the HOPE site (e.g. /companies/). Use when creating any new top-level or inner page so it is built, linked from every menu and footer, and works in lite mode.
+description: Checklist for adding a new public page to the HOPE site (e.g. /companies/). Use when creating any new top-level or inner page so it is built, linked from the shared nav and footer, and works in lite mode.
 ---
 
 Add the page `$ARGUMENTS` (a folder name like `companies`) by doing every step below. Copy an existing inner page (`companies/index.html` or `alumni/index.html`) as the starting point rather than writing the HTML from scratch.
 
-1. **HTML entry** `<name>/index.html`. Keep from the copied page:
-   - the inline `<head>` script that adds `lite` or `full` to `<html>` (reads `localStorage['hope-lite']` and `prefers-reduced-motion`);
-   - the inline `<head>` `<style>` with `@view-transition { navigation: auto; }` (the cross-fade between pages; it must be inline, a Vite-injected stylesheet arrives too late);
-   - the Space Grotesk + IBM Plex Mono font link, `theme-color` `#000000`, favicon;
-   - the `site-head` header with its `site-nav` page links, and the `#menu` nav (mark this page with `aria-current="page"` in both), the `inner-foot` footer with the `term-open` terminal button. A new page also needs a link added to the `site-nav` and `#menu` of every other public page;
+1. **HTML entry** `<name>/index.html`. Per-page `<title>` and description stay in the file; everything shared comes from `partials/` through three placeholders:
+   - `<!--@include head-->` inside `<head>` (favicon, theme-color, font preloads, the lite/full script, the view-transition opt-in);
+   - `<!--@include header-->` and `<!--@include footer-->` inside `<body>`, after the skip link `<a class="skip" href="#main">Skip to content</a>`;
+   - add the page key and nav link once in `partials/header.html` (both the bar and the drawer, with a `data-nav="<key>"` attribute) and in the "Pages" column of `partials/footer.html`, and add the key to `PAGES` in `vite-plugins/partials.js` (that is what marks `aria-current="page"`; the build fails if the key can't be derived);
    - a `<script type="module" src="/src/pages/<name>.js">`.
-2. **Page script** `src/pages/<name>.js`: import `initInner` (and `isLite` if needed) from `./inner.js`, which loads the shared styles, Lenis, the menu, the title reveal and the terminal. Put page-only CSS in `src/styles/<name>.css` and import it from the script. Heavy libraries (like Three.js) go behind a dynamic `import()` so other pages don't load them.
+2. **Page script** `src/pages/<name>.js`: import `initInner` (and `isLite` if needed) from `./inner.js`, which loads tokens, base, components, chrome and pages CSS and sets up the drawer, header and lite toggle (no Lenis, no terminal). Call `initInner()` first. Put page-only CSS in `src/styles/<name>.css` and import it from the script. Heavy libraries (like Three.js) go behind a dynamic `import()` so other pages don't load them.
 3. **Build input**: add the page to `build.rollupOptions.input` in `vite.config.js`, or it won't exist in `dist/`.
-4. **Menus and footers**: add the link to the "Pages" group (the first `.menu__group`) of `#menu`, the `site-nav` bar, and the footer nav in every page: `index.html`, `batches/index.html`, `batches/view/index.html`, `alumni/index.html`, `companies/index.html` and the new page. Grep for an existing link (e.g. `href="/alumni/"`) to find them all.
-5. **Terminal command**: in `src/modules/terminal.js`, add a help entry, a command that navigates to the page, and the folder in the `ls` output.
-6. **Data**: public reads go in `src/lib/data.js` through the `run()` helper, which returns a fallback on error; only published rows come back because of RLS. Every list needs a written empty state.
-7. **Docs**: add a row to the pages table in `README.md` and the page to the "Pages:" line in `reference.md`.
-8. **Verify** with `/check-ui` on the new page: desktop, 375px and lite mode, with no console errors, then `npm run build`.
+4. **Nav and footer**: done once in the partials (step 1); nothing to copy into other pages.
+5. **Data**: public reads go in `src/lib/data.js` through the `run()` helper, which returns a fallback on error; only published rows come back because of RLS. Every list needs a written empty state.
+6. **Docs**: add a row to the pages table in `README.md` and the page to the "Pages:" line in `reference.md`.
+7. **Verify** with `/check-ui` on the new page: desktop, 375px and lite mode, with no console errors, then `npm run build`.
 
-Follow the design rules in CLAUDE.md: dark tokens only, sentence case, no apply or join actions.
+Follow the design rules in CLAUDE.md: light tokens only, serif headings, no gradients or glows, sentence case, no apply or join actions.

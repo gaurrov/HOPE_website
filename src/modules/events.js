@@ -1,10 +1,9 @@
-// Event deck: Coming up / Past tabs, live countdown, draggable card deck, details panel, add-to-calendar.
+// Event deck: Coming up / Past tabs, live countdown, scrolling card row, details panel, add-to-calendar.
 import gsap from 'gsap';
 import { formatDate, formatTime, dateParts } from '../lib/data.js';
 import { el, safeUrl, emptyState } from '../lib/render.js';
 import { recordFrame, fillAllFrames } from '../frames.js';
 import { mediaUrl } from '../lib/supabase.js';
-import { tilt } from './interact.js';
 
 const lite = () => document.documentElement.classList.contains('lite');
 const endOf = (e) => new Date(e.ends_at || new Date(new Date(e.starts_at).getTime() + 2 * 3600e3)).getTime();
@@ -41,7 +40,7 @@ function downloadIcs(e) {
 function openDetails(e, past) {
   const dialog = el('dialog', 'event-panel');
   dialog.setAttribute('aria-labelledby', 'event-panel-title');
-  const close = el('button', 'icon-btn icon-btn--round event-panel__close');
+  const close = el('button', 'icon-btn event-panel__close');
   close.type = 'button';
   close.setAttribute('aria-label', 'Close');
   close.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -86,69 +85,22 @@ function openDetails(e, past) {
 }
 
 // ---------- Cards ----------
-function card(e, i, past) {
+function card(e, past) {
   const li = el('li', 'deck__item');
   const btn = el('button', 'deck__card');
   btn.type = 'button';
   const { day, month } = dateParts(e.starts_at);
   const date = el('span', 'deck__date');
   date.append(el('span', 'deck__day', day), el('span', 'deck__month', month));
-  const frame = recordFrame({ path: e.poster_path, label: past ? 'Event photo' : 'Event poster', alt: '', i, className: 'deck__poster' });
+  const frame = recordFrame({ path: e.poster_path, alt: '', className: 'deck__poster' });
   frame.append(date);
   btn.append(frame, el('span', 'deck__title', e.title), el('span', 'deck__meta', [formatTime(e.starts_at), e.venue].filter(Boolean).join(', ')));
   btn.setAttribute('aria-label', `${e.title}, ${formatDate(e.starts_at)}. Open details`);
   btn.addEventListener('click', () => {
-    if (btn.dataset.dragged) return;
     openDetails(e, past);
   });
   li.append(btn);
   return li;
-}
-
-// ---------- Drag to scroll (mouse); touch uses native swipe ----------
-function draggable(deck) {
-  let down = false;
-  let startX = 0;
-  let startScroll = 0;
-  let lastX = 0;
-  let lastT = 0;
-  let velocity = 0;
-  let moved = false;
-  deck.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return;
-    down = true;
-    moved = false;
-    startX = lastX = e.clientX;
-    startScroll = deck.scrollLeft;
-    lastT = performance.now();
-    velocity = 0;
-    gsap.killTweensOf(deck);
-  });
-  addEventListener('pointermove', (e) => {
-    if (!down) return;
-    const dx = e.clientX - startX;
-    if (Math.abs(dx) > 5 && !moved) {
-      moved = true;
-      deck.classList.add('is-dragging');
-    }
-    if (!moved) return;
-    deck.scrollLeft = startScroll - dx;
-    const now = performance.now();
-    velocity = (e.clientX - lastX) / Math.max(1, now - lastT);
-    lastX = e.clientX;
-    lastT = now;
-  });
-  addEventListener('pointerup', () => {
-    if (!down) return;
-    down = false;
-    deck.classList.remove('is-dragging');
-    if (moved) {
-      // Ignore the click that ends a drag, then glide with momentum
-      deck.querySelectorAll('.deck__card').forEach((c) => (c.dataset.dragged = '1'));
-      setTimeout(() => deck.querySelectorAll('.deck__card').forEach((c) => delete c.dataset.dragged), 0);
-      gsap.to(deck, { scrollLeft: deck.scrollLeft - velocity * 320, duration: 0.9, ease: 'power3.out' });
-    }
-  });
 }
 
 export function setupEventDeck(events) {
@@ -174,7 +126,7 @@ export function setupEventDeck(events) {
     });
     const list = lists[name];
     const items = list.length
-      ? list.map((e, i) => card(e, i, name === 'past'))
+      ? list.map((e) => card(e, name === 'past'))
       : [el('li', 'deck__item deck__item--empty', null)];
     if (!list.length) {
       items[0].append(
@@ -184,12 +136,8 @@ export function setupEventDeck(events) {
     track.replaceChildren(...items);
     fillAllFrames(track);
     deck.scrollLeft = 0;
-    track.querySelectorAll('.deck__item').forEach((li) => {
-      const c = li.querySelector('.deck__card');
-      if (c) tilt(li, c, { max: 9, lift: 40 });
-    });
     if (animate && !lite()) {
-      gsap.from(track.children, { y: 60, rotation: (i) => (i % 2 ? 4 : -4), autoAlpha: 0, duration: 0.7, stagger: 0.06, ease: 'power3.out' });
+      gsap.from(track.children, { autoAlpha: 0, y: 8, duration: 0.3, stagger: { each: 0.03, max: 0.3 }, ease: 'power2.out' });
     }
   }
 
@@ -205,12 +153,11 @@ export function setupEventDeck(events) {
 
   // Arrow buttons scroll by roughly one card
   const stepBy = (dir) => {
-    const cardW = track.firstElementChild?.getBoundingClientRect().width || 300;
-    gsap.to(deck, { scrollLeft: deck.scrollLeft + dir * (cardW + 20) * 2, duration: 0.7, ease: 'power3.out' });
+    const cardW = track.firstElementChild?.getBoundingClientRect().width || 280;
+    deck.scrollBy({ left: dir * (cardW + 24), behavior: lite() ? 'auto' : 'smooth' });
   };
   section.querySelector('.deck__prev').addEventListener('click', () => stepBy(-1));
   section.querySelector('.deck__next').addEventListener('click', () => stepBy(1));
-  draggable(deck);
 
   // Live countdown to the next event
   const upcoming = lists.upcoming;

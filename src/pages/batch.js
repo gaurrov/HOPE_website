@@ -1,6 +1,5 @@
 // One batch's own page: /batches/<slug>/ (e.g. /batches/elite/). The slug comes from the address.
-import gsap from 'gsap';
-import { initInner, isLite, batchCard } from './inner.js';
+import { initInner, batchCard } from './inner.js';
 import { getBatches, getBatchStats, getStudents, getProjects, formatDate } from '../lib/data.js';
 import { peopleBrowser, projectCards, placementsBoard } from '../lib/people.js';
 
@@ -18,26 +17,10 @@ const params = new URLSearchParams(location.search);
 const slug = location.pathname.match(/^\/batches\/([^/]+)\/?$/)?.[1];
 const wanted = slug && slug !== 'view' ? decodeURIComponent(slug).toLowerCase() : params.get('b');
 
-// Numbers count up from zero (or just appear in lite mode)
+// Write the final figure (or a dash when there is none)
 function setStat(name, value) {
   const dd = document.querySelector(`[data-stat="${name}"]`);
-  const suffix = dd.dataset.suffix || '';
-  if (value == null) {
-    dd.textContent = '-';
-    return;
-  }
-  if (isLite()) {
-    dd.textContent = `${value}${suffix}`;
-    return;
-  }
-  const obj = { v: 0 };
-  const decimals = Number.isInteger(Number(value)) ? 0 : 1;
-  gsap.to(obj, {
-    v: Number(value),
-    duration: 1.1,
-    ease: 'power3.out',
-    onUpdate: () => (dd.textContent = `${obj.v.toFixed(decimals)}${suffix}`),
-  });
+  dd.textContent = value == null ? '-' : `${value}${dd.dataset.suffix || ''}`;
 }
 
 function showTab(name) {
@@ -67,7 +50,6 @@ async function start() {
   const [batches, stats] = await Promise.all([getBatches(), getBatchStats()]);
   const batch = batches.find((b) => b.slug === wanted);
 
-  // Fill the title before the page intro splits it into letters
   const others = batch ? batches.filter((b) => b.id !== batch.id) : notFound(batches);
   if (batch) {
     title.textContent = batch.name;
@@ -79,9 +61,8 @@ async function start() {
     const box = document.querySelector('.others');
     box.hidden = false;
     if (!batch) box.querySelector('.others__title').textContent = 'HOPE batches';
-    box.querySelector('.bcards').replaceChildren(...others.map((b, i) => batchCard(b, stats[b.id], i)));
+    box.querySelector('.bcards').replaceChildren(...others.map((b) => batchCard(b, stats[b.id])));
   }
-  await initInner();
   if (!batch) return;
 
   tabs.forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
@@ -113,4 +94,5 @@ async function start() {
   showTab(['projects', 'placements'].includes(params.get('tab')) ? params.get('tab') : 'students');
 }
 
+initInner();
 start();

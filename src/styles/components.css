@@ -1,167 +1,267 @@
-/* ---------- Wordmark ---------- */
-.wordmark {
-  font-family: var(--font-display);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  white-space: nowrap;
-}
-.wordmark .l-h, .wordmark .t-h { color: var(--h); text-shadow: 0 0 20px rgba(56, 189, 248, 0.6); }
-.wordmark .l-o, .wordmark .t-o { color: var(--o); text-shadow: 0 0 20px rgba(244, 63, 94, 0.6); }
-.wordmark .l-p, .wordmark .t-p { color: var(--p); text-shadow: 0 0 20px rgba(251, 191, 36, 0.6); }
-.wordmark .l-e, .wordmark .t-e { color: var(--e); text-shadow: 0 0 20px rgba(52, 211, 153, 0.6); }
-.wordmark .l {
-  display: inline-block;
-}
-
-/* Sticker look shared with the loader: vibrant fill plus a hard ink extrusion and neon glow */
-.wordmark--3d .l,
-.glyph--3d {
-  -webkit-text-stroke: 0.025em rgba(255, 255, 255, 0.85);
-  text-shadow:
-    0.01em 0.01em 0 rgba(0, 0, 0, 0.8),
-    0.02em 0.02em 0 rgba(0, 0, 0, 0.8),
-    0.03em 0.03em 0 rgba(0, 0, 0, 0.8),
-    0.04em 0.06em 0.16em rgba(0, 0, 0, 0.7);
-  filter: drop-shadow(0 0 16px currentColor);
-}
-
-/* ---------- Button ----------
-   Quiet outline pill. One look for every button on the public pages, so no single
-   call to action shouts; hover fills it in, keyboard focus gets a clear cyan ring. */
+/* ---------- Button ---------- */
 .btn {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 46px;
-  padding: 0 1.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--fg);
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 12px 20px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
   font-family: var(--font-sans);
-  font-size: 0.95rem;
-  font-weight: 650;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 .btn:hover {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--on-accent);
 }
-.btn:focus-visible,
-.icon-btn:focus-visible {
-  outline: 2px solid var(--h);
-  outline-offset: 3px;
+.btn:focus-visible {
+  outline-color: var(--accent);
 }
-.btn:active {
-  transform: scale(0.98);
+.btn--ghost {
+  background: transparent;
+  color: var(--accent);
+}
+.btn--ghost:hover {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent-hover);
 }
 .btn--sm {
-  min-height: 40px;
-  padding: 0 1.2rem;
-  font-size: 0.9rem;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 0.9375rem;
 }
 
 /* ---------- Icon button ---------- */
 .icon-btn {
-  position: relative;
   display: inline-grid;
   place-items: center;
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 12px;
-  background: rgba(13, 17, 32, 0.7);
-  color: var(--fg);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
   cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
 .icon-btn:hover {
-  border-color: rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--accent);
+  background: var(--accent-tint);
 }
 .icon-btn--round {
-  border-radius: 50%;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
+}
+
+/* ---------- Chips ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.chip:hover {
+  border-color: var(--rule-strong);
+}
+.chip[aria-pressed='true'] {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.chip--small {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 0.9375rem;
 }
 
 /* ---------- Photo frame ---------- */
 .frame {
-  --tone: var(--h);
   position: relative;
   overflow: hidden;
-  background:
-    repeating-linear-gradient(135deg, transparent 0 14px, rgb(255 255 255 / 0.04) 14px 15px),
-    var(--mist);
+  background: var(--surface-2);
 }
-.frame[data-tone='o'] { --tone: var(--o); }
-.frame[data-tone='p'] { --tone: var(--p); }
-.frame[data-tone='e'] { --tone: var(--e); }
-
 .frame > img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: contrast(1.05) saturate(1.08);
-  transition: filter 0.6s var(--ease-out), transform 0.6s var(--ease-out);
-}
-/* Photos come into rich vibrant pop when pointed at */
-.frame:hover > img,
-.tilt-host:hover .frame > img,
-.track:hover .frame > img {
-  filter: contrast(1.1) saturate(1.2);
-  transform: scale(1.04);
 }
 .frame__ph {
   position: absolute;
   inset: 0;
   display: grid;
   place-content: center;
-  gap: 0.35rem;
   text-align: center;
-  padding: 1rem;
-  color: color-mix(in srgb, var(--fg) 60%, transparent);
+  padding: var(--s-3);
+  color: var(--ink-3);
 }
-.frame__label {
-  font-size: 0.95rem;
+.frame__initials {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  color: var(--ink-2);
+}
+
+/* ---------- Empty state ---------- */
+.empty {
+  max-width: none;
+  padding: var(--s-5);
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius);
+  color: var(--ink-3);
+  font-size: 1rem;
+}
+
+/* ---------- Tags ---------- */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.tags li {
+  padding: 2px 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* ---------- Stats ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-5) var(--s-5);
+  margin: 0;
+}
+.stat {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s-3);
+}
+.stat dt {
+  order: 2;
+  font-size: 0.9375rem;
+  color: var(--ink-3);
+}
+.stat dd {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  line-height: 1.05;
+  color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 900px) {
+  .stats--home {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Forms ---------- */
+input[type='text'],
+input[type='search'],
+input[type='email'],
+input[type='password'],
+input[type='number'],
+input[type='date'],
+input[type='datetime-local'],
+input[type='url'],
+select,
+textarea {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 400;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-3);
+}
+
+/* ---------- Dialog (event details, student profile) ---------- */
+dialog.event-panel {
+  width: min(640px, calc(100vw - 2 * var(--gutter)));
+  max-height: 90vh;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink-2);
+  box-shadow: var(--shadow-pop);
+  overflow: auto;
+}
+dialog.event-panel::backdrop {
+  background: var(--scrim);
+}
+.event-panel__close {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  z-index: 1;
+}
+.event-panel__poster {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+}
+.event-panel__content {
+  padding: var(--s-5);
+  display: grid;
+  gap: var(--s-4);
+}
+.event-panel__tag {
+  color: var(--accent);
+  font-size: 0.9375rem;
   font-weight: 600;
 }
-.frame__slot {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-variation-settings: 'wdth' 100;
-  color: var(--muted);
+.event-panel__meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-1) var(--s-4);
+  margin: 0;
 }
-/* Dark fade for white text over a photo */
-.frame--shade::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgb(var(--shade) / 0.92) 0%, rgb(var(--shade) / 0.45) 40%, transparent 68%);
-  pointer-events: none;
-}
-
-/* ---------- Glyph ---------- */
-.glyph {
-  font-family: var(--font-mono);
-  font-weight: 800;
-  line-height: 1;
-  white-space: nowrap;
-  user-select: none;
-  filter: drop-shadow(0 0 18px currentColor);
-}
-
-/* ---------- Section title ---------- */
-.section-title {
-  font-size: var(--step-display);
-  text-align: center;
+.event-panel__meta dt {
+  font-weight: 600;
   color: var(--ink);
+}
+.event-panel__meta dd {
+  margin: 0;
+}
+.event-panel__body {
+  display: grid;
+  gap: var(--s-3);
+}
+.event-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
 }
