@@ -311,7 +311,7 @@ button.gl:focus-visible .gl__text {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--accent-ink);
   font: inherit;
   font-size: 1rem;
   font-weight: 600;
@@ -371,7 +371,7 @@ button.gl:focus-visible .gl__text {
   font-size: 0.9375rem;
 }
 .gcity__head:hover .gcity__name {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .gcity__list,
 .gmissing__list,

@@ -121,5 +121,8 @@ public/fonts/           self-hosted Source Serif 4 and Source Sans 3 (OFL)
 reference/screenshots/  captures of the reference site
 ```
 
+**Light and dark theme:** the colours follow LeetCode (orange `#FFA116` on black and white). Visitors get their OS setting
+until they use the sun/moon button in the header, which is remembered. Both palettes are in `src/styles/tokens.css`.
+
 **Lite mode** (no fade-ins, no transitions) turns on for visitors who use the footer "Reduced motion" toggle or have
 reduced motion set in their OS.

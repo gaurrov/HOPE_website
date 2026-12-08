@@ -115,7 +115,7 @@
 }
 .auth__mark span {
   display: inline-block;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .auth__tag {
   font-size: 1.5rem;
@@ -630,7 +630,7 @@
 }
 .toast--error {
   background: var(--error);
-  color: var(--on-accent);
+  color: var(--on-error);
 }
 
 /* ---------- Small screens: sidebar becomes a top tab row, table rows stack ---------- */

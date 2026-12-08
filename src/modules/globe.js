@@ -20,6 +20,8 @@ export const HOME = { name: 'HOPE lab, Chennai', lat: 12.8698, lng: 80.2186 };
 const tokenValue = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const tokenColor = (name) => new THREE.Color(tokenValue(name));
 const shaderColor = (name) => new THREE.Color().setStyle(tokenValue(name), THREE.LinearSRGBColorSpace);
+// Built-in materials copy their colour, so each keeps its token name for recolouring when the theme changes
+const tokenMat = (mat, name) => ((mat.userData.token = name), mat);
 
 export function latLngToVec(lat, lng, r = R) {
   const phi = lat * DEG;
@@ -179,7 +181,7 @@ function gridLines() {
 // HUD ring with tick marks, outside the globe; it doesn't turn when the globe is dragged
 function hudRing(radius, ticks, tickLen) {
   const group = new THREE.Group();
-  const mat = new THREE.LineBasicMaterial({ color: tokenColor('--rule-strong'), transparent: true, opacity: 0.22, depthWrite: false });
+  const mat = tokenMat(new THREE.LineBasicMaterial({ color: tokenColor('--rule-strong'), transparent: true, opacity: 0.22, depthWrite: false }), '--rule-strong');
   group.add(new THREE.Line(circle(radius), mat));
   const pts = [];
   for (let i = 0; i < ticks; i++) {
@@ -235,11 +237,20 @@ export function createGlobe(stage, { cities, lite, onChange, onStudent, label })
   const globe = new THREE.Group();
   scene.add(globe);
 
+  // Recolour when the visitor switches between the light and dark theme (event from src/modules/chrome.js)
+  const recolour = () =>
+    scene.traverse((o) => {
+      const m = o.material;
+      if (m?.userData.token) m.color.set(tokenValue(m.userData.token));
+      if (m?.uniforms?.uColor) m.uniforms.uColor.value.setStyle(tokenValue('--accent'), THREE.LinearSRGBColorSpace);
+    });
+  addEventListener('hope-theme', recolour);
+
   // Core sphere hides the dots on the far side
-  globe.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.985, 64, 64), new THREE.MeshBasicMaterial({ color: tokenColor('--surface') })));
+  globe.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.985, 64, 64), tokenMat(new THREE.MeshBasicMaterial({ color: tokenColor('--surface') }), '--surface')));
   const dots = new THREE.Points(landDots(innerWidth < 720 ? 11000 : 17000), dotMaterial(pr));
   globe.add(dots);
-  const gridMat = new THREE.LineBasicMaterial({ color: tokenColor('--rule-strong'), transparent: true, opacity: 0, depthWrite: false });
+  const gridMat = tokenMat(new THREE.LineBasicMaterial({ color: tokenColor('--rule-strong'), transparent: true, opacity: 0, depthWrite: false }), '--rule-strong');
   globe.add(new THREE.LineSegments(gridLines(), gridMat));
 
   const hud = new THREE.Group();
@@ -277,8 +288,8 @@ export function createGlobe(stage, { cities, lite, onChange, onStudent, label })
   addLabel('home', label.home(HOME), latLngToVec(HOME.lat, HOME.lng, R * 1.01), null, -1);
 
   // ---------- City nodes and arcs ----------
-  const nodeMat = new THREE.MeshBasicMaterial({ color: tokenColor('--accent'), transparent: true, opacity: 1 });
-  const spikeMat = new THREE.LineBasicMaterial({ color: tokenColor('--accent'), transparent: true, opacity: 0.85 });
+  const nodeMat = tokenMat(new THREE.MeshBasicMaterial({ color: tokenColor('--accent'), transparent: true, opacity: 1 }), '--accent');
+  const spikeMat = tokenMat(new THREE.LineBasicMaterial({ color: tokenColor('--accent'), transparent: true, opacity: 0.85 }), '--accent');
   const arcs = [];
   const pulses = [];
   const cityNodes = cities.map((city, i) => {
@@ -291,7 +302,7 @@ export function createGlobe(stage, { cities, lite, onChange, onStudent, label })
     node.position.copy(n).multiplyScalar(R + 0.004);
     const pulse = new THREE.Mesh(
       new THREE.RingGeometry(0.014, 0.018, 40),
-      new THREE.MeshBasicMaterial({ color: tokenColor('--accent'), transparent: true, side: THREE.DoubleSide, depthWrite: false }),
+      tokenMat(new THREE.MeshBasicMaterial({ color: tokenColor('--accent'), transparent: true, side: THREE.DoubleSide, depthWrite: false }), '--accent'),
     );
     pulse.position.copy(n).multiplyScalar(R + 0.003);
     pulse.lookAt(n.clone().multiplyScalar(3));
@@ -310,7 +321,7 @@ export function createGlobe(stage, { cities, lite, onChange, onStudent, label })
   });
 
   // ---------- Fans: nodes that open out of a city, then out of a company ----------
-  const lineMat = new THREE.LineBasicMaterial({ color: tokenColor('--rule-strong'), transparent: true, opacity: 0.55, depthWrite: false });
+  const lineMat = tokenMat(new THREE.LineBasicMaterial({ color: tokenColor('--rule-strong'), transparent: true, opacity: 0.55, depthWrite: false }), '--rule-strong');
   function makeFan(anchor, normal, entries, { radius, lift, kind, onPick }) {
     const group = new THREE.Group();
     globe.add(group);
@@ -504,6 +515,7 @@ export function createGlobe(stage, { cities, lite, onChange, onStudent, label })
     },
     destroy() {
       running = false;
+      removeEventListener('hope-theme', recolour);
       renderer.dispose();
     },
   };

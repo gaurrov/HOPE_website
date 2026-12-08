@@ -45,25 +45,37 @@
   line-gap-override: 0%;
 }
 
+/* Colour follows LeetCode: brand orange #FFA116 on black/white neutrals, in a light and a dark theme.
+   The theme is set as data-theme on <html> before paint by partials/head.html; the header button switches it.
+   --accent is the orange for fills, bars and borders; text in the accent colour uses --accent-ink, which is a
+   darker orange in the light theme because #FFA116 on white is too faint to read. */
 :root {
   color-scheme: light;
 
-  /* Colour: one navy accent, neutrals, one error colour */
-  --paper: #fafaf8;
+  /* Light theme */
+  --paper: #f7f8fa;
   --surface: #ffffff;
-  --surface-2: #f2f2ee;
-  --ink: #16181d;
-  --ink-2: #3d424c;
-  --ink-3: #5a6070;
-  --rule: #dadbd4;
-  --rule-strong: #b4b6ad;
-  --accent: #1f3a68;
-  --accent-hover: #162b4f;
-  --accent-tint: #e9eef7;
-  --on-accent: #ffffff;
-  --on-accent-2: #c9d3e6;
-  --error: #b3261e;
-  --scrim: rgba(22, 24, 29, 0.45);
+  --surface-2: #f2f3f5;
+  --ink: #262626;
+  --ink-2: #3c3c43;
+  --ink-3: #6b6b73;
+  --rule: #e7e7e9;
+  --rule-strong: #c7c7cc;
+  --accent: #ffa116;
+  --accent-hover: #f29200;
+  --accent-ink: #a65400;
+  --accent-ink-hover: #8a4500;
+  --accent-tint: #fff3e0;
+  --on-accent: #1a1a1a;
+  --error: #d4183d;
+  --on-error: #ffffff;
+  --scrim: rgba(0, 0, 0, 0.45);
+
+  /* Footer: a black band in both themes */
+  --foot-bg: #1a1a1a;
+  --foot-ink: #ffffff;
+  --foot-ink-2: #b3b3b8;
+  --foot-rule: rgba(255, 255, 255, 0.16);
 
   /* Type */
   --font-serif: 'Source Serif 4', 'Source Serif 4 Fallback', 'Source Serif Pro', Georgia, 'Times New Roman', serif;
@@ -87,7 +99,7 @@
   --w-wide: 1240px;
   --radius: 4px;
   --radius-lg: 8px;
-  --shadow-pop: 0 8px 24px rgba(22, 24, 29, 0.14);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.12);
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -101,4 +113,31 @@
   --line: var(--rule);
   --font-mono: var(--font-sans);
   --chrome: var(--accent);
+}
+
+/* Dark theme (LeetCode dark: #1a1a1a page, #282828 layers) */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #1a1a1a;
+  --surface: #282828;
+  --surface-2: #303030;
+  --ink: #eff1f6;
+  --ink-2: #c4c6cb;
+  --ink-3: #9d9da3;
+  --rule: #3a3a3a;
+  --rule-strong: #565656;
+  --accent: #ffa116;
+  --accent-hover: #ffb23f;
+  --accent-ink: #ffa116;
+  --accent-ink-hover: #ffb84d;
+  --accent-tint: #3a2d1b;
+  --on-accent: #1a1a1a;
+  --error: #ff5c7a;
+  --on-error: #1a1a1a;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --foot-bg: #282828;
+  --foot-ink: #eff1f6;
+  --foot-ink-2: #a8a8ae;
+  --foot-rule: rgba(255, 255, 255, 0.12);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
 }

@@ -50,8 +50,21 @@
 .site-nav {
   display: none;
 }
+.site-head__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
 .menu-btn {
   margin-right: calc(var(--s-2) * -1);
+}
+/* Light/dark switch: shows the theme it switches to */
+.theme-btn__sun,
+:root[data-theme='dark'] .theme-btn__moon {
+  display: none;
+}
+:root[data-theme='dark'] .theme-btn__sun {
+  display: block;
 }
 
 @media (min-width: 600px) {
@@ -82,7 +95,7 @@
     color: var(--ink);
   }
   .site-nav a[aria-current='page'] {
-    color: var(--accent);
+    color: var(--accent-ink);
     border-bottom-color: var(--accent);
   }
   .menu-btn {
@@ -149,7 +162,7 @@
   text-decoration: none;
 }
 .menu__pages a[aria-current='page'] {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .menu__label {
   margin-top: var(--s-6);
@@ -176,14 +189,14 @@
 .site-foot {
   margin-top: var(--s-8);
   padding: var(--s-8) 0 var(--s-6);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--foot-bg);
+  color: var(--foot-ink);
 }
 .site-foot a {
-  color: var(--on-accent);
+  color: var(--foot-ink);
 }
 .site-foot :focus-visible {
-  outline-color: #ffffff;
+  outline-color: var(--accent);
 }
 .site-foot__inner {
   max-width: var(--w-wide);
@@ -197,7 +210,7 @@
 }
 .site-foot__id p,
 .site-foot p {
-  color: var(--on-accent-2);
+  color: var(--foot-ink-2);
   font-size: 1rem;
 }
 .foot__mark {
@@ -208,7 +221,7 @@
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.04em;
-  color: #ffffff;
+  color: var(--foot-ink);
   cursor: default;
 }
 .site-foot__h {
@@ -216,7 +229,7 @@
   font-family: var(--font-sans);
   font-size: 1rem;
   font-weight: 600;
-  color: var(--on-accent-2);
+  color: var(--foot-ink-2);
   letter-spacing: 0;
 }
 .site-foot li a {
@@ -226,7 +239,7 @@
 }
 .site-foot li a:hover,
 .site-foot p a:hover {
-  color: #ffffff;
+  color: var(--accent);
   text-decoration: underline;
 }
 .site-foot p a {
@@ -238,7 +251,7 @@
   gap: var(--s-4);
   margin-top: var(--s-7);
   padding-top: var(--s-5);
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 1px solid var(--foot-rule);
 }
 .site-foot__base p {
   max-width: 60ch;
@@ -248,17 +261,18 @@
   align-self: flex-start;
   min-height: 44px;
   padding: 8px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--foot-ink-2);
   border-radius: var(--radius);
   background: transparent;
-  color: #ffffff;
+  color: var(--foot-ink);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color var(--dur) var(--ease);
 }
 .lite-toggle:hover {
-  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 @media (min-width: 600px) {
   .site-foot__cols {

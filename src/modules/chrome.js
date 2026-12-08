@@ -81,7 +81,42 @@ export function setupChrome() {
     });
   }
 
+  setupTheme();
   setupSecretDoor();
+}
+
+// Light/dark theme. partials/head.html sets data-theme before paint; this keeps the header button in step,
+// stores the visitor's choice and follows the OS setting until they make one.
+// Other modules (the companies globe) listen for the 'hope-theme' event to recolour themselves.
+function setupTheme() {
+  const btn = document.querySelector('.theme-btn');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const apply = (theme) => {
+    root.setAttribute('data-theme', theme);
+    meta?.setAttribute('content', theme === 'dark' ? '#282828' : '#FFFFFF');
+    btn?.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    dispatchEvent(new CustomEvent('hope-theme', { detail: theme }));
+  };
+  const stored = () => {
+    try {
+      return localStorage.getItem('hope-theme');
+    } catch {
+      return null;
+    }
+  };
+  apply(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+  btn?.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem('hope-theme', next);
+    } catch {
+      /* storage blocked: the choice lasts for this page view only */
+    }
+    apply(next);
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (!stored()) apply(e.matches ? 'dark' : 'light');
+  });
 }
 
 export function setLitePref(on) {

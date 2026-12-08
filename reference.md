@@ -118,8 +118,8 @@ it's a reasonable reading of the evidence that I didn't confirm in source.
 
 ### 2.1 Concept
 
-HOPE is a programme of an engineering college, so the site reads like an institution, not a developer toy: warm paper
-background, confident serif headings, one navy accent, thin rules, real photographs, and plain sentences. Structure comes
+HOPE is a programme of an engineering college, so the site reads like an institution, not a developer toy: light
+background, confident serif headings, one orange accent (LeetCode colours, light and dark), thin rules, real photographs, and plain sentences. Structure comes
 from a shared editorial grid (a narrow left label column and a wide right column, separated by hairlines), not from boxes,
 shadows or decoration. The only motion is a short fade-in as sections scroll into view.
 
@@ -128,19 +128,27 @@ tilt effects, count-ups or a loading screen.
 
 ### 2.2 Colour tokens (`src/styles/tokens.css`)
 
-One accent (navy), neutrals and one error colour. No other hue on public pages.
+The colours follow LeetCode: brand orange `#FFA116` on black and white neutrals, in a light and a dark theme. One accent
+(orange), neutrals and one error colour. No other hue on public pages. The theme is `data-theme` on `<html>`, set before
+paint by `partials/head.html` (a stored choice in `localStorage['hope-theme']`, else the OS setting) and switched by the
+sun/moon button in the header (`src/modules/chrome.js`, which also fires a `hope-theme` event the globe listens for).
 
-| Token | Value | Use |
-|---|---|---|
-| `--paper` | `#FAFAF8` | page background |
-| `--surface` | `#FFFFFF` | header, cards, inputs, dialogs |
-| `--surface-2` | `#F2F2EE` | alternate band, placeholders |
-| `--ink` / `--ink-2` / `--ink-3` | `#16181D` / `#3D424C` / `#5A6070` | headings / body / meta (never lighter than `--ink-3`) |
-| `--rule` / `--rule-strong` | `#DADBD4` / `#B4B6AD` | hairlines and card borders / input borders |
-| `--accent` / `--accent-hover` / `--accent-tint` | `#1F3A68` / `#162B4F` / `#E9EEF7` | links, primary buttons, current nav, focus, selected chip and tab |
-| `--on-accent`, `--on-accent-2` | `#FFFFFF`, `#C9D3E6` | text on the navy footer |
-| `--error` | `#B3261E` | errors only |
-| `--scrim`, `--shadow-pop` | | drawer and dialog backdrop and the one allowed shadow |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--paper` | `#F7F8FA` | `#1A1A1A` | page background |
+| `--surface` | `#FFFFFF` | `#282828` | header, cards, inputs, dialogs |
+| `--surface-2` | `#F2F3F5` | `#303030` | alternate band, placeholders |
+| `--ink` / `--ink-2` / `--ink-3` | `#262626` / `#3C3C43` / `#6B6B73` | `#EFF1F6` / `#C4C6CB` / `#9D9DA3` | headings / body / meta (never lighter than `--ink-3`) |
+| `--rule` / `--rule-strong` | `#E7E7E9` / `#C7C7CC` | `#3A3A3A` / `#565656` | hairlines and card borders / input borders |
+| `--accent` / `--accent-hover` | `#FFA116` / `#F29200` | `#FFA116` / `#FFB23F` | fills, bars, underlines, borders, primary buttons |
+| `--accent-ink` / `--accent-ink-hover` | `#A65400` / `#8A4500` | `#FFA116` / `#FFB84D` | text in the accent colour: links, eyebrows, current nav, focus rings (`#FFA116` on white is too faint to read) |
+| `--accent-tint` | `#FFF3E0` | `#3A2D1B` | selected chip and tab, hover rows, monogram tiles |
+| `--on-accent` | `#1A1A1A` | `#1A1A1A` | text on an orange fill (never white: it fails contrast) |
+| `--foot-bg`, `--foot-ink`, `--foot-ink-2`, `--foot-rule` | `#1A1A1A`, `#FFFFFF`, `#B3B3B8` | `#282828`, `#EFF1F6`, `#A8A8AE` | the black footer band |
+| `--error` / `--on-error` | `#D4183D` / `#FFFFFF` | `#FF5C7A` / `#1A1A1A` | errors only |
+| `--scrim`, `--shadow-pop` | | | drawer and dialog backdrop and the one allowed shadow |
+
+Every new colour needs a value in both themes. The admin area has no theme switch and always uses the light values.
 
 The admin area uses a clearly labelled compatibility block of legacy names (`--bg`, `--fg`, `--mist`, ...). Do not use them in public CSS.
 
@@ -158,8 +166,8 @@ no italics (use weight 600 for emphasis).
 ### 2.4 Components
 
 - **Buttons:** `.btn` accent fill, `.btn--ghost` 1px accent outline; 44px minimum height, 4px radius, no movement or glow.
-- **Header:** sticky white bar with a bottom rule, serif wordmark, four links (Home, Batches, Companies, Alumni), current page marked with `aria-current` and an accent underline. Below 768px it becomes a menu button opening a right-hand drawer (focus trap, Esc, inert page). All header, drawer and footer markup lives in `partials/` and is injected by the `hope-partials` Vite plugin: edit once.
-- **Footer:** navy block with four columns and the reduced-motion toggle.
+- **Header:** sticky bar (white, or `#282828` in dark) with a bottom rule and the light/dark switch, serif wordmark, four links (Home, Batches, Companies, Alumni), current page marked with `aria-current` and an accent underline. Below 768px it becomes a menu button opening a right-hand drawer (focus trap, Esc, inert page). All header, drawer and footer markup lives in `partials/` and is injected by the `hope-partials` Vite plugin: edit once.
+- **Footer:** black band with four columns and the reduced-motion toggle.
 - **Chips and tabs:** text tabs with a 2px accent underline; chips with `--accent-tint` fill when selected.
 - **Cards:** white, 1px rule, 4px radius, border turns accent on hover. Use sparingly: prefer ruled lists.
 - **Ruled lists:** the numbered programme list on the home page and the `/batches/` list share one pattern: serif accent number, serif title, text, hairline between rows, row tint on hover.

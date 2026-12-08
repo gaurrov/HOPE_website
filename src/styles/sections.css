@@ -27,7 +27,7 @@ main > section h2 {
 }
 .eyebrow {
   margin-bottom: var(--s-3);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 1rem;
   font-weight: 600;
 }
@@ -89,7 +89,7 @@ main > .hero {
   line-height: 1.25;
 }
 .hero__fact strong {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-variant-numeric: lining-nums;
 }
 @media (min-width: 900px) {
@@ -186,7 +186,7 @@ main > .hero {
 }
 .track__no {
   grid-row: 1 / span 2;
-  color: var(--accent);
+  color: var(--accent-ink);
   font-family: var(--font-serif);
   font-size: 1.375rem;
   font-weight: 600;
@@ -263,7 +263,7 @@ main > .hero {
 }
 .split__go {
   margin-top: var(--s-2);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 600;
 }
 @media (min-width: 900px) {
@@ -411,7 +411,7 @@ main > .hero {
   cursor: pointer;
 }
 .events__tab[aria-selected='true'] {
-  color: var(--accent);
+  color: var(--accent-ink);
   border-bottom-color: var(--accent);
 }
 .events__next {
@@ -470,7 +470,7 @@ main > .hero {
   gap: var(--s-2);
   padding-top: var(--s-3);
   border-top: 2px solid var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .deck__day {
   font-family: var(--font-serif);
@@ -491,7 +491,7 @@ main > .hero {
   line-height: 1.25;
 }
 .deck__card:hover .deck__title {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .deck__meta {
   color: var(--ink-3);
@@ -610,7 +610,7 @@ main > .hero {
   margin: 0;
 }
 .placement__extra {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 600;
 }
 @media (min-width: 720px) {

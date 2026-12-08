@@ -1,6 +1,18 @@
-<meta name="theme-color" content="#FAFAF8" />
+<meta name="theme-color" content="#FFFFFF" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <!--@include fonts-->
+<script>
+  // Decide the light or dark theme before first paint: a stored choice wins, otherwise the OS setting.
+  // The header button (src/modules/chrome.js) switches it and stores the choice.
+  (function () {
+    var theme = null;
+    try { theme = localStorage.getItem('hope-theme'); } catch (e) {}
+    if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#282828' : '#FFFFFF');
+  })();
+</script>
 <script>
   // Decide lite mode before first paint so nothing flashes.
   (function () {

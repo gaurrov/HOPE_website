@@ -27,11 +27,11 @@ HOPE (House of Programming Expertise) website for St. Joseph's College of Engine
 - Schema changes are applied through the Supabase MCP tools and then saved as a timestamped file in `supabase/migrations/`. Use `/db-change`.
 
 ## Design rules
-- Light institutional theme. Tokens live in `src/styles/tokens.css`; the only hue is the navy accent `#1F3A68`, plus neutrals and one error colour. Don't add hues. The "Admin compatibility" aliases in tokens.css are for the admin only.
+- LeetCode colour theme, light and dark. Tokens live in `src/styles/tokens.css`: the only hue is the orange accent `#FFA116`, plus black/white neutrals and one error colour. Don't add hues, and give every token a value in both themes (`:root` and `:root[data-theme='dark']`). Text in the accent colour uses `--accent-ink` (darker orange in light mode); text on an orange fill uses `--on-accent` (dark, never white). The theme is set before paint in `partials/head.html` and switched by the header button in `src/modules/chrome.js`, which fires a `hope-theme` event (the globe recolours on it). The admin area always uses the light theme. The "Admin compatibility" aliases in tokens.css are for the admin only.
 - Source Serif 4 for headings and the wordmark, Source Sans 3 for everything else, self-hosted in `public/fonts/` (no monospace, no Google Fonts). Sentence case.
 - No gradients, glows, backdrop blur, text shadows or gradient text. Photos in full colour. Neutral shadow only on the drawer and dialogs.
 - Motion is limited to subtle scroll fade-ins via `src/modules/reveal.js`. No Lenis, intro, pinned scenes or tilt.
-- Every page must work in lite mode and at 375px wide with no sideways scroll. `html.lite` is set before paint by the inline script in `partials/head.html` (it reads `localStorage['hope-lite']` and falls back to `prefers-reduced-motion`). In lite mode there are no fade-ins or transitions.
+- Every page must work in both themes, in lite mode and at 375px wide with no sideways scroll. `html.lite` is set before paint by the inline script in `partials/head.html` (it reads `localStorage['hope-lite']` and falls back to `prefers-reduced-motion`). In lite mode there are no fade-ins or transitions.
 - No "apply", "join" or "become a mentor" actions anywhere: the college selects batches and assigns mentors.
 - Don't put CSS transitions on properties GSAP also animates on the same element (opacity, transform of `reveal` targets); put hover effects on an inner wrapper.
 
