@@ -1,5 +1,5 @@
 // Shared chrome on every public page: header state, the nav dropdowns, the mobile drawer, the lite toggle and the hidden admin entry.
-import { getBatchYears, statusLabel, trackLabel, withTimeout } from '../lib/data.js';
+import { getBatchYears, statusLabel, trackLabel, settle } from '../lib/data.js';
 
 const root = document.documentElement;
 const isLite = () => root.classList.contains('lite');
@@ -191,14 +191,25 @@ async function fillYears() {
   };
   const cached = readCachedYears();
   if (cached) render(cached);
-  const years = (await withTimeout(getBatchYears(), null, 4000))?.map(({ year, groups }) => ({ year, tracks: groups.map((g) => g.track) }));
-  if (!years) return cached ? undefined : render([]);
-  try {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ at: Date.now(), years }));
-  } catch {
-    /* storage blocked */
+  const toYears = (list) => list.map(({ year, groups }) => ({ year, tracks: groups.map((g) => g.track) }));
+  const apply = (years) => {
+    try {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ at: Date.now(), years }));
+    } catch {
+      /* storage blocked */
+    }
+    render(years);
+  };
+  // A slow answer is not "no batches": keep what is shown and fill in when the data arrives
+  const request = getBatchYears();
+  const { value, timedOut } = await settle(request, 8000);
+  if (timedOut) {
+    if (!cached) render([]);
+    request.then((list) => list.length && apply(toYears(list)));
+    return;
   }
-  render(years);
+  if (!value.length) return cached ? undefined : render([]);
+  apply(toYears(value));
 }
 
 // Mark the panel link that matches the current address (e.g. the 2027 row on /batches/2027/)

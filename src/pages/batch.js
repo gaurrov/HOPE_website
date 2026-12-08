@@ -3,7 +3,7 @@
 import { initInner } from './inner.js';
 import {
   getBatches, yearsFrom, getBatchStats, getStudents, getProjects, getAchievements,
-  TRACKS, trackLabel, statusLabel, batchHref, formatDate, withTimeout,
+  TRACKS, trackLabel, statusLabel, batchHref, formatDate, settle,
 } from '../lib/data.js';
 import { el } from '../lib/render.js';
 import { peopleBrowser, projectCards, placementsBoard } from '../lib/people.js';
@@ -39,9 +39,9 @@ function loadGroup(batch) {
     loaded.set(
       batch.id,
       Promise.all([
-        withTimeout(getStudents(batch.id), []),
-        withTimeout(getProjects(batch.id), []),
-        withTimeout(getAchievements({ batchId: batch.id }), []),
+        getStudents(batch.id),
+        getProjects(batch.id),
+        getAchievements({ batchId: batch.id }),
       ]).then(([students, projects, achievements]) => ({ students, projects, achievements })),
     );
   }
@@ -55,6 +55,7 @@ function notFound(message, years) {
   $('.year-body').hidden = true;
   $('.notfound__text').textContent = message;
   const links = $('.notfound__links');
+  links.replaceChildren();
   const add = (href, text) => {
     const li = el('li');
     const a = el('a', '', text);
@@ -63,6 +64,7 @@ function notFound(message, years) {
     links.append(li);
   };
   years.forEach((y) => add(`/batches/${y.year}/`, `${y.year} batch`));
+  $('.loading').hidden = true;
   add('/batches/', 'All batches');
   $('.notfound').hidden = false;
 }
@@ -73,7 +75,8 @@ function showYear(year, years, batches, { standalone = false } = {}) {
   const keys = standalone ? [batches[0].slug] : TRACK_KEYS;
   const first = keys.find((k) => groups[k]);
   const asked = params.get('group');
-  let current = standalone ? first : TRACKS[asked] ? asked : groups.elite ? 'elite' : first;
+  const fallback = groups.elite ? 'elite' : first;
+  let current = standalone ? first : TRACKS[asked] ? asked : fallback;
   let token = 0;
   let currentTab = params.get('tab');
 
@@ -116,7 +119,7 @@ function showYear(year, years, batches, { standalone = false } = {}) {
         const block = el('a', 'gblock');
         block.href = batchHref(b);
         block.dataset.group = k;
-        block.append(el('h2', 'gblock__name', TRACKS[k]));
+        block.append(el('span', 'gblock__year', String(year)), el('h2', 'gblock__name', TRACKS[k]), el('span', 'gblock__flag', 'Showing below'));
         const when = [formatDate(b.starts_on), formatDate(b.ends_on)].filter(Boolean).join(' to ');
         if (when) block.append(el('p', 'gblock__dates', when));
         if (b.description) block.append(el('p', 'gblock__desc', b.description));
@@ -182,7 +185,8 @@ function showYear(year, years, batches, { standalone = false } = {}) {
     document.querySelectorAll('dialog.profile').forEach((d) => d.close());
     setUrl((q) => {
       q.delete('student');
-      q.set('group', key);
+      if (key === fallback) q.delete('group');
+      else q.set('group', key);
     });
     render();
   }
@@ -207,8 +211,21 @@ function showYear(year, years, batches, { standalone = false } = {}) {
     bodyStats.hidden = false;
     tabsWrap.hidden = false;
     document.querySelectorAll('[data-stat]').forEach((dd) => (dd.textContent = '...'));
-    const { students, projects, achievements } = await loadGroup(batch);
+    text.textContent = 'Loading students';
+    text.hidden = false;
+    tabsWrap.hidden = true;
+    const request = loadGroup(batch);
+    const { value, timedOut } = await settle(request, 12000);
     if (mine !== token) return;
+    if (timedOut) {
+      bodyStats.hidden = true;
+      text.textContent = 'This group is taking longer than usual to load. It will appear here as soon as it arrives.';
+      request.then(() => mine === token && render());
+      return;
+    }
+    text.hidden = true;
+    tabsWrap.hidden = false;
+    const { students, projects, achievements } = value;
     const placed = students.filter((s) => s.company);
     const top = Math.max(...placed.map((s) => Number(s.package_lpa) || 0), 0);
     setStat('students', students.length);
@@ -218,6 +235,7 @@ function showYear(year, years, batches, { standalone = false } = {}) {
 
     // A group with no students has nothing to browse: one sentence and no tabs
     if (!students.length) {
+      bodyStats.hidden = true;
       text.textContent = 'Students for this group will be listed here soon.';
       text.hidden = false;
       tabsWrap.hidden = true;
@@ -247,20 +265,25 @@ function showYear(year, years, batches, { standalone = false } = {}) {
       const owner = lists.find(([, s]) => s.some((x) => x.id === student));
       if (owner) current = owner[0].track;
     }
-    if (!standalone) setUrl((q) => (groups[current] ? q.set('group', current) : null));
+    if (!standalone && groups[current] && current !== fallback) setUrl((q) => q.set('group', current));
     markNavCurrent();
     await render();
   })();
 }
 
 async function start() {
-  const batches = await withTimeout(getBatches(), [], 4500);
+  const request = getBatches();
+  const { value, timedOut } = await settle(request, 10000);
+  const batches = value || [];
   const years = yearsFrom(batches);
   document.querySelectorAll('.is-pending').forEach((n) => n.classList.remove('is-pending'));
+  $('.loading').hidden = true;
   if (!batches.length) {
-    notFound('Batches will appear here once they are added.', []);
-    title.textContent = 'Batches';
-    document.title = 'Batches | HOPE';
+    const asked = /^\d{4}$/.test(wanted);
+    notFound(timedOut ? 'Batch details are taking longer than usual to load. They will appear here as soon as they arrive.' : 'Batch details could not be loaded. Check your connection and reload the page.', []);
+    title.textContent = asked ? `${wanted} batch` : 'Batch';
+    document.title = `${asked ? `${wanted} batch` : 'Batch'} | HOPE`;
+    if (timedOut) request.then((late) => late.length && location.reload());
     return;
   }
 

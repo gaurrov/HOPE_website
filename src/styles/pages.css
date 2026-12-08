@@ -1049,3 +1049,48 @@ a.gswitch__item:hover {
   border-bottom-color: var(--accent);
   color: var(--accent-ink);
 }
+
+/* ---------- Loading, year page hierarchy (round 2) ---------- */
+.loading {
+  margin: 0;
+  padding: var(--s-5) 0;
+  color: var(--ink-3);
+}
+main.page--year {
+  min-height: 0;
+}
+.year-body {
+  min-height: 60svh;
+}
+.gblock__year {
+  color: var(--ink-3);
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.gblock {
+  padding: var(--s-4) var(--s-4) var(--s-5);
+  border-top-width: 4px;
+}
+.gblock__flag {
+  display: none;
+  color: var(--accent-ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.gblock.is-current {
+  border-top: 4px solid var(--accent);
+  background: var(--accent-tint);
+}
+.gblock.is-current .gblock__year {
+  color: var(--ink);
+}
+.gblock.is-current .gblock__flag {
+  display: block;
+}
+.gdetail__text:only-child,
+.gdetail__text:not([hidden]) {
+  margin-top: 0;
+}

@@ -1,6 +1,6 @@
 // /batches/: every published passing-out year with its two groups, grouped into "In training" and "Passed out".
 import { initInner, batchCard, CHEVRON } from './inner.js';
-import { getBatches, yearsFrom, getBatchStats, withTimeout, TRACKS, batchHref, isInTraining, formatDate } from '../lib/data.js';
+import { getBatches, yearsFrom, getBatchStats, settle, TRACKS, batchHref, isInTraining, formatDate } from '../lib/data.js';
 import { emptyState, el } from '../lib/render.js';
 
 const box = document.querySelector('.years');
@@ -64,9 +64,7 @@ function legacyRedirect(batches) {
   notice.hidden = false;
 }
 
-async function start() {
-  const [batches, stats] = await Promise.all([withTimeout(getBatches(), [], 4500), withTimeout(getBatchStats(), {}, 4500)]);
-  if (legacyRedirect(batches)) return;
+function draw(batches, stats) {
   const years = yearsFrom(batches);
   const loose = batches.filter((b) => !b.year || !TRACKS[b.track]);
   const parts = [];
@@ -83,6 +81,23 @@ async function start() {
     others.querySelector('.bcards').replaceChildren(...loose.map((b) => batchCard(b, stats[b.id])));
     others.hidden = false;
   }
+}
+
+async function start() {
+  const request = getBatches();
+  const statsRequest = getBatchStats();
+  const { value: batches, timedOut } = await settle(request);
+  if (timedOut) {
+    box.replaceChildren(emptyState('Batches are taking longer than usual to load. They will appear here as soon as they arrive.'));
+    box.removeAttribute('aria-busy');
+    request.then(async (late) => late.length && draw(late, await statsRequest));
+    return;
+  }
+  if (legacyRedirect(batches)) return;
+  const { value: stats } = await settle(statsRequest, 4000);
+  draw(batches, stats || {});
+  // Counts that arrive after the timeout fill in on their own
+  if (!stats) statsRequest.then((late) => Object.keys(late).length && draw(batches, late));
 }
 
 initInner();

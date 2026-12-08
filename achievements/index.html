@@ -12,16 +12,18 @@
 
     <!--@include header-->
 
-    <main id="main" class="page page--stub">
+    <main id="main" class="page page--achievements">
       <p class="page__eyebrow">Results</p>
       <h1 class="page__title">Achievements</h1>
       <p class="page__lead">What HOPE students have done: contest results, placements, hackathons and certifications.</p>
-      <ol class="catlist">
-        <li><a href="/achievements/competitive-programming/">Competitive programming</a></li>
-        <li><a href="/achievements/placements/">Placements</a></li>
-        <li><a href="/achievements/hackathons/">Hackathons</a></li>
-        <li><a href="/achievements/certifications/">Certifications</a></li>
-      </ol>
+      <ol class="acat" aria-busy="true"><li class="loading" role="status">Loading results</li></ol>
+
+      <section class="featured" aria-labelledby="featured-title" hidden>
+        <h2 id="featured-title">Featured results</h2>
+        <div class="featured__list"></div>
+      </section>
+
+      <p class="globe-link"><a href="/companies/">See where graduates work on the globe</a></p>
     </main>
 
     <!--@include footer-->

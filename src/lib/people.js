@@ -298,24 +298,11 @@ export function projectCards(box, projects, onMember) {
   deal([...box.children]);
 }
 
-// ---------- Placements board ----------
-export function placementsBoard(box, students, onOpen) {
-  const placed = students.filter((s) => s.company).sort((a, b) => (b.package_lpa ?? -1) - (a.package_lpa ?? -1));
-  if (!placed.length) {
-    box.replaceChildren(emptyState('Placements from this batch will be shown here as offers come in.'));
-    return;
-  }
-  const max = Math.max(...placed.map((s) => Number(s.package_lpa) || 0), 1);
-
-  // Companies with how many from this batch joined each
-  const byCompany = new Map();
-  placed.forEach((s) => byCompany.set(s.company, (byCompany.get(s.company) || 0) + 1));
-  const companies = el('ul', 'board__companies');
-  companies.setAttribute('aria-label', 'Companies');
-  [...byCompany.entries()].sort((a, b) => b[1] - a[1]).forEach(([c, n]) => companies.append(el('li', '', n > 1 ? `${c} × ${n}` : c)));
-
+// Ranked rows with a package bar; the bars are scaled to the highest package in `rows`
+export function packageBoard(rows, onOpen) {
+  const max = Math.max(...rows.map((s) => Number(s.package_lpa) || 0), 1);
   const list = el('ol', 'board');
-  placed.forEach((s, i) => {
+  rows.forEach((s, i) => {
     const li = el('li', 'board__row');
     const b = el('button', 'board__btn');
     b.type = 'button';
@@ -327,5 +314,23 @@ export function placementsBoard(box, students, onOpen) {
     li.append(b);
     list.append(li);
   });
+  return list;
+}
+
+// ---------- Placements board ----------
+export function placementsBoard(box, students, onOpen) {
+  const placed = students.filter((s) => s.company).sort((a, b) => (b.package_lpa ?? -1) - (a.package_lpa ?? -1));
+  if (!placed.length) {
+    box.replaceChildren(emptyState('Placements from this batch will be shown here as offers come in.'));
+    return;
+  }
+  // Companies with how many from this batch joined each
+  const byCompany = new Map();
+  placed.forEach((s) => byCompany.set(s.company, (byCompany.get(s.company) || 0) + 1));
+  const companies = el('ul', 'board__companies');
+  companies.setAttribute('aria-label', 'Companies');
+  [...byCompany.entries()].sort((a, b) => b[1] - a[1]).forEach(([c, n]) => companies.append(el('li', '', n > 1 ? `${c} × ${n}` : c)));
+
+  const list = packageBoard(placed, onOpen);
   box.replaceChildren(companies, list);
 }

@@ -12,12 +12,20 @@ async function run(query, fallback = []) {
 }
 
 // Resolve with `fallback` if a request takes longer than `ms` or fails, so a slow network never holds the page
-export function withTimeout(promise, fallback, ms = 2500) {
+export function withTimeout(promise, fallback, ms = 10000) {
   let timer;
   const late = new Promise((resolve) => {
     timer = setTimeout(() => resolve(fallback), ms);
   });
   return Promise.race([Promise.resolve(promise).catch(() => fallback), late]).finally(() => clearTimeout(timer));
+}
+
+// Waits up to `ms` for a request. Resolves { value, timedOut }; on a timeout the request keeps running,
+// so the caller can show a message now and re-render when `promise` finally answers.
+export async function settle(promise, ms = 8000) {
+  const TIMED_OUT = Symbol('timed out');
+  const value = await withTimeout(promise, TIMED_OUT, ms);
+  return value === TIMED_OUT ? { value: undefined, timedOut: true } : { value, timedOut: false };
 }
 
 // Stand-in photos from public/photos for sample rows, until the college's real photos arrive.
@@ -130,7 +138,10 @@ export const getTeam = () => run(supabase?.rpc('get_team'));
 // { batchId: { students, placed } } from public student rows
 let statsRequest;
 export function getBatchStats() {
-  statsRequest ??= loadBatchStats();
+  statsRequest ??= loadBatchStats().then((stats) => {
+    if (!Object.keys(stats).length) statsRequest = undefined; // an empty answer may be a failed one: retry next time
+    return stats;
+  });
   return statsRequest;
 }
 async function loadBatchStats() {
@@ -144,6 +155,22 @@ async function loadBatchStats() {
   });
   return stats;
 }
+
+// Every published student with ratings, for the leaderboard, placements and certifications pages
+let allStudentsRequest;
+export function getAllStudents() {
+  allStudentsRequest ??= run(supabase?.from('students').select(STUDENT_COLUMNS).order('full_name')).then((rows) => {
+    if (!rows.length) allStudentsRequest = undefined;
+    return studentPhotos(rows);
+  });
+  return allStudentsRequest;
+}
+export const getPlacements = async () => (await getAllStudents()).filter((s) => s.company && s.company.trim());
+
+export const getFeaturedAchievements = async (limit = 4) => {
+  const rows = await getAchievements();
+  return rows.filter((a) => a.is_featured).slice(0, limit);
+};
 
 // Contest and hackathon results; limit to a category and/or one batch
 export async function getAchievements({ category, batchId } = {}) {
