@@ -3,12 +3,16 @@
 import { supabase } from '../lib/supabase.js';
 import { h, toast, confirmAction, errorMessage } from './ui.js';
 
+// Order matters: rows that point at others go first (achievements and projects before students,
+// students before batches). achievement_members and project_members go with their parent row.
 const TABLES = [
+  { table: 'achievements', label: 'Achievements (their team lists go with them)' },
   { table: 'projects', label: 'Projects' },
   { table: 'students', label: 'Students (their private details and project memberships go with them)' },
   { table: 'events', label: 'Events' },
   { table: 'mentors', label: 'Mentors' },
   { table: 'companies', label: 'Companies (the globe locations for the sample students)' },
+  { table: 'batches', label: 'Batches (the sample years and groups)' },
 ];
 
 export async function sampleDataView(panel) {

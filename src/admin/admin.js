@@ -12,6 +12,7 @@ import { studentsView } from './students.js';
 import { adminsView } from './admins.js';
 import { sitePhotosView } from './sitephotos.js';
 import { projectsView } from './projects.js';
+import { achievementsView } from './achievements.js';
 import { sampleDataView } from './sample.js';
 
 const app = document.getElementById('app');
@@ -33,7 +34,7 @@ function card(title, ...content) {
       { class: 'auth__brand' },
       mark,
       h('p', { class: 'auth__tag', text: 'Admin' }),
-      h('p', { class: 'auth__about', text: 'Manage events, students, batches, mentors and photos on the HOPE website.' }),
+      h('p', { class: 'auth__about', text: 'Manage events, students, batches, achievements, mentors and photos on the HOPE website.' }),
     ),
     h(
       'section',
@@ -237,6 +238,7 @@ function dashboard(user, me) {
     { id: 'events', label: 'Events', mount: eventsView },
     { id: 'students', label: 'Students', mount: studentsView },
     { id: 'projects', label: 'Projects', mount: projectsView },
+    { id: 'achievements', label: 'Achievements', mount: achievementsView },
     { id: 'companies', label: 'Companies', mount: companiesView },
     { id: 'batches', label: 'Batches', mount: batchesView },
     { id: 'mentors', label: 'Mentors', mount: mentorsView },

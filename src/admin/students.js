@@ -5,16 +5,24 @@ import { h, table, thumb, toast, formDialog, confirmAction, resolveImage, remove
 import { parseCsv, toCsv, download } from './csv.js';
 
 const PRIVATE_KEYS = ['roll_no', 'email', 'phone', 'department', 'year_of_study', 'job_role', 'linkedin_url', 'notes'];
-const CSV_HEADERS = ['full_name', 'batch', 'roll_no', 'email', 'phone', 'department', 'year_of_study', 'employment', 'company', 'package_lpa', 'is_featured', 'skills', 'certifications', 'job_role', 'linkedin_url', 'is_alumni', 'notes'];
+const CSV_HEADERS = ['full_name', 'batch', 'roll_no', 'email', 'phone', 'department', 'year_of_study', 'employment', 'company', 'package_lpa', 'is_featured', 'skills', 'certifications', 'job_role', 'linkedin_url', 'is_alumni', 'codeforces_rating', 'codechef_rating', 'leetcode_rating', 'notes'];
 const list = (v) => String(v || '').split(/[;,]/).map((x) => x.trim()).filter(Boolean);
 const truthy = (v) => /^(y|yes|true|1)$/i.test(String(v || '').trim());
+// A rating is a whole number from 0 to 4000, or empty
+const RATING_KEYS = ['codeforces_rating', 'codechef_rating', 'leetcode_rating'];
+const parseRating = (v) => {
+  if (v == null || String(v).trim() === '') return null;
+  const n = Number(String(v).trim());
+  return Number.isInteger(n) && n >= 0 && n <= 4000 ? n : NaN;
+};
+const batchLabel = (b) => (b.year ? `${b.name} ${b.year}` : b.name);
 const one = (v) => (Array.isArray(v) ? v[0] : v) || {};
 
 function studentFields(batches, companyNames = []) {
   return [
     { type: 'heading', label: 'Shown on the website', hint: 'Name, photo, batch, placement, skills and certifications' },
     { name: 'full_name', label: 'Full name', required: true },
-    { name: 'batch_id', label: 'Batch', type: 'select', options: [{ value: '', label: 'No batch' }, ...batches.map((b) => ({ value: b.id, label: b.name }))] },
+    { name: 'batch_id', label: 'Batch', type: 'select', options: [{ value: '', label: 'No batch' }, ...batches.map((b) => ({ value: b.id, label: batchLabel(b) }))] },
     {
       name: 'employment',
       label: 'Placement',
@@ -37,6 +45,11 @@ function studentFields(batches, companyNames = []) {
     { name: 'package_lpa', label: 'Package in LPA (optional)', type: 'number', step: 0.01, min: 0, placeholder: '12', hint: 'Lakhs per annum, e.g. 9.5. Shown only if filled in.' },
     { name: 'skills', label: 'Skills', type: 'tags', placeholder: 'Java, DSA, React', hint: 'Separate with commas.', wide: true },
     { name: 'certifications', label: 'Certifications', type: 'tags', placeholder: 'AWS Cloud Practitioner, NPTEL DSA', hint: 'Separate with commas.', wide: true },
+    { type: 'heading', label: 'Contest ratings', hint: 'Optional, 0 to 4000. Shown on the student card and used to rank students.' },
+    { name: 'codeforces_rating', label: 'Codeforces rating', type: 'number', step: 1, min: 0, max: 4000, placeholder: '1650' },
+    { name: 'codechef_rating', label: 'CodeChef rating', type: 'number', step: 1, min: 0, max: 4000, placeholder: '1800' },
+    { name: 'leetcode_rating', label: 'LeetCode rating', type: 'number', step: 1, min: 0, max: 4000, placeholder: '1900' },
+    { type: 'heading', label: 'Status', hint: 'Where the student appears' },
     { name: 'is_alumni', label: 'Alumni (shows on the Alumni page)', type: 'checkbox' },
     { name: 'is_published', label: 'Show on the website', type: 'checkbox', default: true },
     { type: 'heading', label: 'Admin only', hint: 'Never shown on the website' },
@@ -65,6 +78,11 @@ async function saveStudent(existingId, values) {
     certifications: values.certifications || [],
     is_published: values.is_published,
   };
+  for (const k of RATING_KEYS) {
+    const n = values[k] == null ? null : Number(values[k]);
+    if (n != null && (!Number.isInteger(n) || n < 0 || n > 4000)) throw new Error(`${k.split('_')[0][0].toUpperCase() + k.split('_')[0].slice(1)} rating must be a whole number from 0 to 4000.`);
+    pub[k] = n;
+  }
   let id = existingId;
   if (id) {
     const { error } = await supabase.from('students').update(pub).eq('id', id);
@@ -117,8 +135,8 @@ export async function studentsView(panel) {
 
   async function load() {
     const [b, s] = await Promise.all([
-      supabase.from('batches').select('id, name, slug').order('sort_order').order('name'),
-      supabase.from('students').select('*, batch:batches(id, name, slug), private:student_private(*)').order('full_name'),
+      supabase.from('batches').select('id, name, slug, year').order('year', { ascending: false, nullsFirst: false }).order('sort_order').order('name'),
+      supabase.from('students').select('*, batch:batches(id, name, slug, year), private:student_private(*)').order('full_name'),
     ]);
     if (b.error || s.error) return toast(errorMessage(b.error || s.error), 'error');
     batches = b.data;
@@ -126,7 +144,7 @@ export async function studentsView(panel) {
     const keep = batchFilter.value;
     batchFilter.replaceChildren(
       h('option', { value: '', text: 'All batches' }),
-      ...batches.map((x) => h('option', { value: x.id, text: x.name })),
+      ...batches.map((x) => h('option', { value: x.id, text: batchLabel(x) })),
       h('option', { value: 'none', text: 'No batch' }),
     );
     batchFilter.value = keep;
@@ -154,7 +172,7 @@ export async function studentsView(panel) {
         [
           { label: 'Photo', render: (r) => thumb(r.photo_path) },
           { label: 'Name', key: 'full_name' },
-          { label: 'Batch', render: (r) => r.batch?.name || '' },
+          { label: 'Batch', render: (r) => (r.batch ? batchLabel(r.batch) : '') },
           { label: 'Roll no', render: (r) => r.private.roll_no || '' },
           { label: 'Email', render: (r) => r.private.email || '' },
           { label: 'Phone', render: (r) => r.private.phone || '' },
@@ -242,6 +260,7 @@ export async function studentsView(panel) {
             skills: list(r.skills),
             certifications: list(r.certifications),
             is_published: true,
+            ...Object.fromEntries(RATING_KEYS.map((k) => [k, parseRating(r[k])])),
             roll_no: r.roll_no || null,
             email: r.email || null,
             phone: r.phone || null,
@@ -267,7 +286,7 @@ export async function studentsView(panel) {
       h('h2', { class: 'modal__title', text: 'Import students from CSV' }),
       h('p', {
         class: 'modal__message',
-        text: 'Use one row per student. Only full_name is required. The batch column takes the batch name or its short name (for example HOPE Elite or elite). Use "placed" or "working" in the employment column, a number like 9.5 in package_lpa, semicolons between skills or certifications, and "yes" in is_alumni or is_featured where it applies.',
+        text: 'Use one row per student. Only full_name is required. The batch column takes the batch short name (for example 2028-elite). Use "placed" or "working" in the employment column, a number like 9.5 in package_lpa, semicolons between skills or certifications, and "yes" in is_alumni or is_featured where it applies. The codeforces_rating, codechef_rating and leetcode_rating columns are optional whole numbers from 0 to 4000.',
       }),
       h('p', {}, h('button', { type: 'button', class: 'abtn abtn--small', text: 'Download a template', onclick: () => download('hope-students-template.csv', toCsv(CSV_HEADERS, [])) })),
       h('div', { class: 'field field--wide' }, h('label', { for: 'csv-file', text: 'CSV file' }), file),

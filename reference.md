@@ -166,8 +166,11 @@ no italics (use weight 600 for emphasis).
 ### 2.4 Components
 
 - **Buttons:** `.btn` accent fill, `.btn--ghost` 1px accent outline; 44px minimum height, 4px radius, no movement or glow.
-- **Header:** sticky bar (white, or `#282828` in dark) with a bottom rule and the light/dark switch, serif wordmark, four links (Home, Batches, Companies, Alumni), current page marked with `aria-current` and an accent underline. Below 768px it becomes a menu button opening a right-hand drawer (focus trap, Esc, inert page). All header, drawer and footer markup lives in `partials/` and is injected by the `hope-partials` Vite plugin: edit once.
-- **Footer:** black band with four columns and the reduced-motion toggle.
+- **Header:** sticky bar (white, or `#282828` in dark) with a bottom rule and the light/dark switch, serif wordmark and the links Home, Batches, Achievements, Mentors, Alumni, Events, Companies. **Dropdown nav:** Batches and Achievements are buttons (`aria-expanded`) that open a panel on hover or focus: Batches lists passing-out years with In training or Passed out and the two groups; Achievements lists the four categories. Current page is marked with `aria-current` and an accent underline. Below 768px it becomes a menu button opening a right-hand drawer where those two become accordion rows of at least 56px (focus trap, Esc, inert page). All header, drawer and footer markup lives in `partials/` and is injected by the `hope-partials` Vite plugin: edit once.
+- **Footer:** deliberately black band in both themes (part of the LeetCode orange-on-black look) with columns for pages, achievements and contact, and the reduced-motion toggle. Keep its spacing compact.
+- **Filter bar** (`filterBar()` in `src/lib/achievements.js`): label-above-field grid shared by alumni, placements, competitive programming, hackathons and certifications: selects, a search box, optional sticky sort, one Clear button, and a result count shown only while a filter is active. State is read from and written to the URL (defaults omitted, invalid values fall back). The no-match line is `noMatch()`.
+- **Achievement pages:** `/achievements/` overview rows with fixed-fraction columns; the competitive page is a top-10 leaderboard ranked by contest rating; hackathon and certification pages are ruled lists with team members; the placements page is a numbered board with package figures kept on one line.
+- **Show more:** a ghost button under a long list (alumni, 12 at a time).
 - **Chips and tabs:** text tabs with a 2px accent underline; chips with `--accent-tint` fill when selected.
 - **Cards:** white, 1px rule, 4px radius, border turns accent on hover. Use sparingly: prefer ruled lists.
 - **Ruled lists:** the numbered programme list on the home page and the `/batches/` list share one pattern: serif accent number, serif title, text, hairline between rows, row tint on hover.
@@ -177,10 +180,12 @@ no italics (use weight 600 for emphasis).
 
 ### 2.5 Page layouts
 
-- **Home:** hero (eyebrow, big serif H1, lead, two actions, 4:5 photo, then one sentence of fact written from the live records), numbers band, about statement, numbered programme, batches, top placements, events (scroll-snap row; with only past events the tab pair is replaced by a sentence), mentors (four across, filling the container), team, company list, FAQ. Editorial sections use a 3/9 column split with the label left.
-- **`/batches/`:** page header (eyebrow, H1, lead) then a numbered ruled list of batches: name and dates, description, counts and an open link on one row from 900px.
-- **`/batches/<slug>/`:** crumb, H1, dates and description beside a 2x2 stat block, tabs (Students, Projects, Placements), people browser, other batches. With no students the tab shows one sentence and no controls.
-- **`/alumni/`:** header, stat row, batch chips (only with two or more batches), people browser. With no alumni: one sentence only.
+- **Home:** hero (eyebrow, big serif H1, lead, two actions, wide photo), About HOPE on the 3/9 grid with three paragraphs and four live figures (the figures appear only once, in About), six current top students, and the batches in training as ruled rows with serif year numerals. No events, mentors or team here: they have their own pages.
+- **`/batches/`:** page header, then one ruled block per passing-out year (newest first) with In training or Passed out and its two groups.
+- **`/batches/<year>/`:** crumb, H1, the two groups and live stats, tabs (Students, Projects, Placements), people browser, other years. With no students the tab shows one sentence and no controls.
+- **`/achievements/` and `/achievements/<category>/`:** overview of four categories, then one page per category with the filter bar.
+- **`/alumni/`:** header, stat row for the filtered rows, filter bar, grid or list, Show more after 12. With no alumni: one sentence only.
+- **`/mentors/`, `/events/`:** mentor grid (ruled rows on phones) and the event deck; these short pages do not force a full-screen height, so the footer is not pushed away by empty paper.
 - **`/companies/`:** header, readout row, then a globe stage and a company panel of exactly the same height (from 900px; the panel scrolls inside and snaps to whole city blocks). Phones get the list only. With no data: one sentence, no stage.
 
 ### 2.6 Motion rules
@@ -194,9 +199,9 @@ Photos in full colour, fixed aspect ratios (people and posters 4:5, batch and pr
 ### 2.8 Pages and data
 
 - **Purpose:** HOPE presents itself; it does not take applications. The college selects batches and assigns mentors. Never add an apply, join or become-a-mentor action. Event registration links are the only outward call to action.
-- Pages: `/`, `/batches/`, `/batches/<slug>/`, `/companies/`, `/alumni/`, and the unlisted admin area `/hope-hq/`.
+- Pages: `/`, `/batches/`, `/batches/<year>/`, `/achievements/`, `/achievements/<category>/`, `/mentors/`, `/events/`, `/alumni/`, `/companies/`, and the unlisted admin area `/hope-hq/`.
 - All content comes from Supabase and RLS decides what is public. Public pages show database rows only: no hard-coded people, batch names or figures (headings must not state counts). Private student details never reach a public page.
-- The data pages share `src/lib/people.js`: stats, tabs, toolbar (search, chips, sort, grid and list), results and a profile dialog; views are reachable by URL (`?tab=`, `?student=`).
+- The data pages share `src/lib/people.js`: stats, tabs, toolbar (search, chips, sort, grid and list), results and a profile dialog; views are reachable by URL (`?tab=`, `?student=`, `?group=`).
 - Every list has a written empty state.
 
 ### 2.9 Rules for new pages

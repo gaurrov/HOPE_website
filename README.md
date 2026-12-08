@@ -18,12 +18,23 @@ npm run build    # outputs to dist/
 
 | Address | What it is |
 |---|---|
-| `/` | Home page (scroll story, events, mentors, company strip) |
-| `/batches/` | One large card per batch, each opening that batch's own page |
-| `/batches/<slug>/` | One batch's own page, e.g. `/batches/elite/` and `/batches/batch-2/`: live stats, then Students (search, filter, sort, grid or list, profiles), Projects and Placements tabs, and links to the other batches. `?tab=projects&student=<id>` links straight to any view. Every slug is served by `batches/view/index.html` (rewrite in `vercel.json`, and a small plugin in `vite.config.js` for local dev). Old `/batches/?b=<slug>` links forward here |
-| `/companies/` | Holographic globe (Three.js) of the companies where students are placed or work. Cities are nodes with data arcs from the lab in Chennai; zooming in or picking a city fans out its companies, and picking a company fans out its students (click one for their profile). The list beside it does the same for keyboard and phone users |
-| `/alumni/` | Alumni with the same search, filters and profiles, narrowed by batch |
+| `/` | Home: hero, About HOPE with four live figures, six current top students, and the batches now in training. Nothing else; events, mentors and the team have their own pages |
+| `/batches/` | Batches grouped by passing-out year (newest first), each year showing its HOPE Elite and HOPE Batch 2 groups, with In training or Passed out |
+| `/batches/<year>/` | One passing-out year, e.g. `/batches/2027/`: both groups, live stats, then Students, Projects and Placements tabs. `?group=elite` or `?group=batch-2` narrows to one group; `?tab=projects&student=<id>` links straight to a view. A batch without a year uses its slug. Old slugs such as `/batches/elite/` forward to the year page. Every address is served by `batches/view/index.html` |
+| `/achievements/` | Overview of the four categories with the featured results |
+| `/achievements/<category>/` | `competitive-programming` (leaderboard by contest rating), `hackathons`, `placements` and `certifications`, each with a filter bar whose state lives in the URL. Served by `achievements/view/index.html` |
+| `/alumni/` | Alumni with filters (year, group, placement, company, search), sort, grid or list and a "Show more" button after 12; state in the URL |
+| `/mentors/` | The mentors the college assigned, and the team when there is one |
+| `/events/` | Coming up and past events, details panel, add to calendar. `?event=<id>` opens one event |
+| `/companies/` | Holographic globe (Three.js) of the companies where students are placed or work. The list beside it does the same for keyboard and phone users |
 | `/hope-hq/` | **Admin area.** Not linked anywhere. Also opens by clicking the footer HOPE logo 5 times. Needs an admin login. |
+
+The two routes served by one template (`/batches/<x>/` and `/achievements/<x>/`) are written twice: in the `ROUTES`
+table in `vite.config.js` (dev and preview) and in `rewrites` in `vercel.json` (production). Keep them in sync.
+
+A batch is one group (HOPE Elite or HOPE Batch 2) for one **passing-out year**. The year that is in training now is
+computed from today's date (from July it is next calendar year, before that this year; see `currentPassingYear()` in
+`src/lib/data.js`), never hard-coded.
 
 ## Data and the admin area (Supabase)
 
@@ -31,21 +42,25 @@ All content (events, batches, students, alumni, mentors, admins, photos) lives i
 `lnzpkbazdutogwwhasix`. Admins manage it at `/hope-hq/`:
 
 - **Events**: upcoming and past (decided by the date), with poster, venue and registration link.
-- **Students**: public fields (name, photo, batch, company) plus admin-only fields (roll number, email, phone,
+- **Students**: public fields (name, photo, batch, company, optional Codeforces, CodeChef and LeetCode ratings from 0 to 4000) plus admin-only fields (roll number, email, phone,
   department, year, job role, LinkedIn, notes). Import and export as CSV. Tick "Alumni" to list someone on the Alumni page.
 - **Projects**: title, batch, tech, links, screenshot and team members (with a lead).
+- **Achievements**: contest results and hackathons: category, title, organiser, result, numeric position, date, team name,
+  summary, link, batch, team members (with a lead), featured and published. List filtered by category.
 - **Companies**: name, city (picking a listed city fills in the map position), website, logo. Students join a company by name, so write their company the same way; the tab lists student companies that aren't added yet.
-- **Batches**, **Mentors**, **Site photos** (the design photo slots) and **Admins** (invite by email, remove).
-- **Sample data**: the mock HOPE Elite and HOPE Batch 2 content is flagged as sample. Delete all of it in one click from
-  this tab once real data is in; anything an admin adds is never touched.
+- **Batches**: name, short web name, **passing-out year** and **group** (HOPE Elite or HOPE Batch 2). Only one batch of each
+  group is allowed per year; saving a duplicate shows which one exists.
+- **Mentors**, **Site photos** (the design photo slots) and **Admins** (invite by email, remove).
+- **Sample data**: the mock content (achievements, projects, students, events, mentors, companies, batches) is flagged as sample. Delete all of it in one click from
+  this tab once real data is in (children first, batches last); anything an admin adds is never touched.
 
-The home page "HOPE in numbers" is counted live by `public.get_hope_stats()` from whatever the public can see.
+The About figures on the home page are counted live by `public.get_hope_stats()` from whatever the public can see.
 
 Who can see what is enforced by the database (Row Level Security), not by the website code:
 
 | Data | Public website | Admins |
 |---|---|---|
-| Events, batches, mentors, companies, site photos | Published rows | Everything, can edit |
+| Events, batches, mentors, companies, achievements (and their members), site photos | Published rows | Everything, can edit |
 | Students | Name, photo, batch, company, package, skills, certifications, projects | Everything, can edit |
 | Student private details, admin list | Never | Everything, can edit |
 
@@ -86,7 +101,7 @@ its slot name printed on it, so you can see which slot is which.
 
 | Slots | Where they show | Tips |
 |---|---|---|
-| `gallery-01` | Home hero photo (gallery-02 to 12 are currently unused) | Landscape, about 4:3. Hidden if empty. |
+| `hero` | Home hero photo | Landscape, about 4:3. Hidden if empty. |
 | `track-*` | Cards in "What you'll learn" | Keep the subject in the left half, since text sits bottom-left |
 | `split-left`, `split-right` | The two batch panels (HOPE Elite, HOPE Batch 2) | Left has text at the top left; right has text at the bottom right |
 
@@ -102,21 +117,22 @@ The contact address `hope@yourcollege.edu` is a placeholder: change `CONTACT_EMA
 ## Structure
 
 ```
-index.html              home sections, in page order
-partials/               shared head, header (with drawer) and footer, injected by vite-plugins/partials.js
-src/main.js             home boot: data fetch, render, scroll fade-ins
+index.html              home: hero, About, top students, current batches
+partials/               shared head, header (with dropdown nav and drawer) and footer, injected by vite-plugins/partials.js
+src/main.js             home boot: all requests start together, render, scroll fade-ins
 src/photos.js           photo slot manifest
-src/lib/                Supabase client, public data queries, card builders
-src/pages/              batches, batch, alumni and companies page scripts
-src/admin/              admin area (sign-in, events, students + CSV, batches, mentors, site photos, admins)
-batches/ alumni/ companies/ hope-hq/  page HTML for the inner pages and the admin area (batches/view/ is the per-batch page)
-supabase/               database migration and Edge Function source
+src/lib/                Supabase client, public data queries (data.js), people browser, filter bar, achievements categories
+src/lib/categories/     one module per achievements category (competitive, hackathons, placements, certifications)
+src/pages/              page scripts: batches, batch (year page), achievements, achievement (category), alumni, mentors, events, companies
+src/admin/              admin area (sign-in, events, students + CSV, projects, achievements, companies, batches, mentors, site photos, admins, sample data)
+batches/ batches/view/ achievements/ achievements/view/ alumni/ mentors/ events/ companies/ hope-hq/  page HTML
+supabase/               database migrations and Edge Function source
 src/frames.js           fills [data-photo] slots (empty site slots are hidden)
-src/modules/reveal.js   scroll fade-ins and the FAQ behaviour
-src/modules/events.js   event deck: tabs, countdown, details panel, .ics
-src/modules/globe.js    the /companies/ globe: dotted continents, city nodes, arcs, company and student fans
-src/modules/chrome.js   header state, mobile drawer, lite toggle, hidden admin entry
-src/styles/             tokens.css, base.css, components.css, chrome.css, sections.css, pages.css, globe.css
+src/modules/reveal.js   scroll fade-ins
+src/modules/events.js   event deck: tabs, countdown, details panel, .ics, ?event= link
+src/modules/globe.js    the /companies/ globe
+src/modules/chrome.js   header state, dropdown nav, mobile drawer, lite toggle, hidden admin entry
+src/styles/             tokens, base, components, chrome, sections, pages, achievements, people-events, globe, admin
 public/fonts/           self-hosted Source Serif 4 and Source Sans 3 (OFL)
 reference/screenshots/  captures of the reference site
 ```

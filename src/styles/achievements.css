@@ -439,3 +439,9 @@ html.lite .copick,
 html.lite .psw__btn {
   transition: none;
 }
+
+/* Alumni: "Show more" under a long list */
+.pb__more {
+  margin-top: var(--s-6);
+  text-align: center;
+}

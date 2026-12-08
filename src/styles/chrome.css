@@ -346,8 +346,8 @@ html:not(.lite) .site-nav__panel:not([hidden]) {
 
 /* ---------- Footer ---------- */
 .site-foot {
-  margin-top: var(--s-8);
-  padding: var(--s-8) 0 var(--s-6);
+  margin-top: var(--s-7);
+  padding: var(--s-7) 0 var(--s-5);
   background: var(--foot-bg);
   color: var(--foot-ink);
 }
@@ -408,8 +408,8 @@ html:not(.lite) .site-nav__panel:not([hidden]) {
   display: flex;
   flex-direction: column;
   gap: var(--s-4);
-  margin-top: var(--s-7);
-  padding-top: var(--s-5);
+  margin-top: var(--s-6);
+  padding-top: var(--s-4);
   border-top: 1px solid var(--foot-rule);
 }
 .site-foot__base p {

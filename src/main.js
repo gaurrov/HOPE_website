@@ -11,7 +11,7 @@ const hash = decodeURIComponent(location.hash.slice(1));
 // Wait for the page's own view transition to finish first, or the browser logs a skipped transition
 if (MOVED[hash]) setTimeout(() => location.replace(MOVED[hash]), 400);
 
-import { fillAllFrames, setSiteMedia, recordFrame } from './frames.js';
+import { fillAllFrames, setSiteMedia, photoUrl, recordFrame } from './frames.js';
 import {
   getSiteMedia, getBatches, getBatchStats, getStats, getTopStudents, yearsFrom, isInTraining, statusLabel,
   batchHref, groupLabel, employmentLine, TRACKS, withTimeout,
@@ -24,22 +24,7 @@ import { setupChrome } from './modules/chrome.js';
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const $ = (sel) => document.querySelector(sel);
 
-// ---------- Hero fact and the About figures (get_hope_stats) ----------
-function renderHeroFact(stats, batches) {
-  const p = $('.hero__fact');
-  const students = Number(stats?.students) || 0;
-  const placed = Number(stats?.placed) || 0;
-  const companies = Number(stats?.companies) || 0;
-  if (!students) return p.remove();
-  const num = (n) => el('strong', '', String(n));
-  const years = yearsFrom(batches).length;
-  const parts = [num(students), years ? ` students have trained across ${plural(years, 'passing-out year', 'passing-out years')}` : ' students have trained with HOPE'];
-  if (placed) parts.push(', and ', num(placed), ' are placed or working');
-  if (placed && companies) parts.push(' at ', num(companies), companies === 1 ? ' company' : ' companies');
-  p.replaceChildren(...parts.map((x) => (typeof x === 'string' ? document.createTextNode(x) : x)), '.');
-  p.classList.remove('is-pending');
-}
-
+// ---------- The About figures (get_hope_stats) ----------
 function renderNumbers(stats) {
   const dl = $('.about__stats');
   const cells = [...dl.querySelectorAll('[data-num]')];
@@ -129,18 +114,30 @@ function drawBatches(box, [batches, stats]) {
   reveal('.cbatch', { stagger: 0.05 });
 }
 
-async function boot() {
+function boot() {
   setupChrome();
-  // An admin-uploaded hero photo wins over the bundled one, so give the lookup a moment before filling the slot
-  setSiteMedia(await withTimeout(getSiteMedia(), {}, 2500));
-  fillAllFrames();
   reveal('main section:not(.hero) h2');
 
-  // Figures fill in when they arrive; with no records they are removed rather than shown as dashes
-  Promise.all([getStats(), getBatches()]).then(([stats, batches]) => {
-    renderNumbers(stats);
-    renderHeroFact(stats, batches);
+  // Every request starts at once. The bundled hero photo shows straight away; if an admin has uploaded
+  // one (site-media lookup), it replaces it when the answer arrives.
+  fillAllFrames();
+  withTimeout(getSiteMedia(), {}, 6000).then((media) => {
+    setSiteMedia(media);
+    document.querySelectorAll('[data-photo].has-photo > img').forEach((img) => {
+      const url = photoUrl(img.parentElement.dataset.photo);
+      if (url && !img.src.endsWith(url)) img.src = url;
+    });
+    // A slot with no bundled file was hidden; an uploaded photo brings it back
+    document.querySelectorAll('[data-photo].frame--empty').forEach((f) => {
+      if (!photoUrl(f.dataset.photo)) return;
+      f.hidden = false;
+      f.classList.remove('frame--empty');
+      delete f.dataset.filled;
+    });
+    fillAllFrames();
   });
+  // Figures fill in when they arrive; with no records they are removed rather than shown as dashes
+  getStats().then(renderNumbers);
   load($('.tops__body'), getTopStudents, (rows) => drawTops($('.tops__body'), rows), 'Students');
   load($('.cbatches__body'), () => Promise.all([getBatches(), getBatchStats()]), (data) => drawBatches($('.cbatches__body'), data), 'Batches');
 }

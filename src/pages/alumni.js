@@ -74,7 +74,18 @@ function draw(all) {
   const barBox = el('div', 'fbar-wrap');
   const results = el('div', 'alumni-results');
   const list = peopleResults(results, { showBatch: true });
-  box.replaceChildren(barBox, results);
+  // Long lists are shown 12 at a time; a filter change starts again from the first 12
+  const PAGE = 12;
+  let limit = PAGE;
+  const more = el('p', 'pb__more');
+  const moreBtn = el('button', 'btn btn--ghost');
+  moreBtn.type = 'button';
+  more.append(moreBtn);
+  moreBtn.addEventListener('click', () => {
+    limit += PAGE;
+    paint(false);
+  });
+  box.replaceChildren(barBox, results, more);
 
   const bar = filterBar(
     barBox,
@@ -88,7 +99,10 @@ function draw(all) {
     ],
     state,
     DEFAULTS,
-    () => paint(true),
+    () => {
+      limit = PAGE;
+      paint(true);
+    },
   );
   // Grid or list switch sits at the end of the bar's footer
   const views = el('div', 'pb__views');
@@ -129,7 +143,9 @@ function draw(all) {
     bar.setCount(rows.length, all.length);
     renderStats(rows);
     viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent.toLowerCase() === state.view)));
-    list.show(rows, state.view, noMatch('No alumni match those filters. Use Clear filters above to see everyone again.'), animate);
+    list.show(rows.slice(0, limit), state.view, noMatch('No alumni match those filters. Use Clear filters above to see everyone again.'), animate);
+    more.hidden = rows.length <= limit;
+    moreBtn.textContent = `Show ${Math.min(PAGE, rows.length - limit)} more (${rows.length - limit} not shown)`;
   }
 
   paint(false);

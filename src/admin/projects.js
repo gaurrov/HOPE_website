@@ -2,6 +2,8 @@
 import { supabase } from '../lib/supabase.js';
 import { h, table, thumb, toast, formDialog, confirmAction, resolveImage, removeImage, errorMessage } from './ui.js';
 
+const batchLabel = (b) => (b.year ? `${b.name} ${b.year}` : b.name);
+
 export async function projectsView(panel) {
   let rows = [];
   let batches = [];
@@ -21,9 +23,9 @@ export async function projectsView(panel) {
 
   async function load() {
     const [p, b, s] = await Promise.all([
-      supabase.from('projects').select('*, batch:batches(name), members:project_members(student_id, role, student:students(full_name))').order('created_at', { ascending: false }),
-      supabase.from('batches').select('id, name').order('sort_order'),
-      supabase.from('students').select('id, full_name, batch:batches(name)').order('full_name'),
+      supabase.from('projects').select('*, batch:batches(name, year), members:project_members(student_id, role, student:students(full_name))').order('created_at', { ascending: false }),
+      supabase.from('batches').select('id, name, year').order('year', { ascending: false, nullsFirst: false }).order('sort_order'),
+      supabase.from('students').select('id, full_name, batch:batches(name, year)').order('full_name'),
     ]);
     const error = p.error || b.error || s.error;
     if (error) return toast(errorMessage(error), 'error');
@@ -41,7 +43,7 @@ export async function projectsView(panel) {
         [
           { label: 'Image', render: (r) => thumb(r.image_path) },
           { label: 'Title', key: 'title' },
-          { label: 'Batch', render: (r) => r.batch?.name || '' },
+          { label: 'Batch', render: (r) => r.batch ? batchLabel(r.batch) : '' },
           { label: 'Kind', render: (r) => (r.kind === 'individual' ? 'Individual' : 'Group') },
           { label: 'Team', render: (r) => r.members.map((m) => m.student?.full_name).filter(Boolean).join(', ') },
           { label: 'Tech', render: (r) => (r.tech || []).join(', ') },
@@ -59,13 +61,13 @@ export async function projectsView(panel) {
 
   async function edit(row) {
     const lead = row?.members.find((m) => m.role === 'Lead')?.student_id || '';
-    const studentOptions = students.map((s) => ({ value: s.id, label: s.batch ? `${s.full_name} (${s.batch.name})` : s.full_name }));
+    const studentOptions = students.map((s) => ({ value: s.id, label: s.batch ? `${s.full_name} (${batchLabel(s.batch)})` : s.full_name }));
     const saved = await formDialog({
       title: row ? `Edit ${row.title}` : 'Add project',
       values: row ? { ...row, batch_id: row.batch_id || '', members: row.members.map((m) => m.student_id), lead } : { kind: 'group', batch_id: batches[0]?.id || '' },
       fields: [
         { name: 'title', label: 'Title', required: true, wide: true },
-        { name: 'batch_id', label: 'Batch', type: 'select', options: [{ value: '', label: 'No batch' }, ...batches.map((b) => ({ value: b.id, label: b.name }))] },
+        { name: 'batch_id', label: 'Batch', type: 'select', options: [{ value: '', label: 'No batch' }, ...batches.map((b) => ({ value: b.id, label: batchLabel(b) }))] },
         { name: 'kind', label: 'Kind', type: 'select', options: [{ value: 'group', label: 'Group project' }, { value: 'individual', label: 'Individual project' }] },
         { name: 'summary', label: 'Summary', type: 'textarea', rows: 3, wide: true, hint: 'One or two sentences: what it does and who it helps.' },
         { name: 'tech', label: 'Tech used', type: 'tags', placeholder: 'React, Node.js, PostgreSQL', wide: true },

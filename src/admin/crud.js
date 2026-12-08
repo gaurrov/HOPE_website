@@ -63,7 +63,7 @@ export function crudView(cfg) {
           }
           const query = row ? supabase.from(cfg.table).update(payload).eq('id', row.id) : supabase.from(cfg.table).insert(payload);
           const { error } = await query;
-          if (error) throw new Error(errorMessage(error));
+          if (error) throw new Error(cfg.explainError?.(error, payload) || errorMessage(error));
         },
       });
       if (saved) {
@@ -117,29 +117,47 @@ export const eventsView = crudView({
   ],
 });
 
+const TRACKS = { elite: 'HOPE Elite', 'batch-2': 'HOPE Batch 2' };
+
 export const batchesView = crudView({
   title: 'Batches',
   noun: 'batch',
   table: 'batches',
   labelKey: 'name',
-  intro: 'Each batch gets its own page at the web address shown, and appears on the Batches page in the order given by "Position".',
-  order: [['sort_order', { ascending: true }], ['name', { ascending: true }]],
+  intro: 'A batch is one group (HOPE Elite or HOPE Batch 2) for one passing-out year. Each gets its own page at the web address shown, and the site lists batches by passing-out year. Only one batch of each group is allowed per year.',
+  order: [['year', { ascending: false, nullsFirst: false }], ['sort_order', { ascending: true }], ['name', { ascending: true }]],
   columns: [
     { label: 'Name', key: 'name' },
+    { label: 'Passing-out year', render: (r) => r.year ?? 'Not set' },
+    { label: 'Group', render: (r) => TRACKS[r.track] || 'Not set' },
     { label: 'Web address', render: (r) => `/batches/${r.slug}/` },
     { label: 'Dates', render: (r) => [formatDate(r.starts_on), formatDate(r.ends_on)].filter(Boolean).join(' to ') },
     { label: 'Position', key: 'sort_order' },
+    { label: 'Sample', render: (r) => (r.is_sample ? 'Sample' : '') },
     { label: 'Published', render: (r) => yesNo(r.is_published) },
   ],
+  readOnly: ['is_sample'],
   fields: [
-    { name: 'name', label: 'Name', required: true, placeholder: 'Elite' },
-    { name: 'slug', label: 'Short name for the web address', required: true, placeholder: 'elite', hint: 'Lowercase letters, numbers and dashes only, like batch-4.' },
+    { name: 'name', label: 'Name', required: true, placeholder: 'HOPE Elite' },
+    { name: 'slug', label: 'Short name for the web address', required: true, placeholder: '2028-elite', hint: 'Lowercase letters, numbers and dashes only, like 2028-elite.' },
+    { name: 'year', label: 'Passing-out year', type: 'number', step: 1, min: 2000, max: 2100, placeholder: '2028', hint: 'The year this batch graduates. Leave empty only for a batch that is not tied to a year.' },
+    { name: 'track', label: 'Group', type: 'select', options: [{ value: '', label: 'Not set' }, { value: 'elite', label: TRACKS.elite }, { value: 'batch-2', label: TRACKS['batch-2'] }] },
     { name: 'starts_on', label: 'Starts on', type: 'date' },
     { name: 'ends_on', label: 'Ends on', type: 'date' },
     { name: 'sort_order', label: 'Position', type: 'number', default: 0 },
     { name: 'description', label: 'Description', type: 'textarea', rows: 3, wide: true },
     { name: 'is_published', label: 'Show on the website', type: 'checkbox', default: true },
   ],
+  validate(p) {
+    if (p.year != null && (!Number.isInteger(p.year) || p.year < 2000 || p.year > 2100)) throw new Error('Passing-out year must be a whole year between 2000 and 2100.');
+    if ((p.year == null) !== (p.track == null)) throw new Error('Set both the passing-out year and the group, or leave both empty.');
+  },
+  explainError(error, p) {
+    if (error.code !== '23505') return '';
+    if ((error.message || '').includes('batches_year_track_key')) return `There is already a ${TRACKS[p.track] || 'batch'} for ${p.year}. Edit that batch instead, or pick a different year or group.`;
+    if ((error.message || '').includes('slug')) return `The short name "${p.slug}" is already used by another batch. Pick a different one.`;
+    return '';
+  },
 });
 
 export const mentorsView = crudView({

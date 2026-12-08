@@ -1,4 +1,8 @@
 /* /mentors/ and /events/: mentor and team grids, the event deck. Tokens only. */
+main.page.page--people {
+  min-height: 60svh;
+  padding-bottom: var(--s-8);
+}
 .page--people .team {
   margin-top: var(--s-8);
   padding-top: var(--s-7);

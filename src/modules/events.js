@@ -126,7 +126,7 @@ export function setupEventDeck(events) {
   }
   if (pastOnly) {
     next.hidden = false;
-    next.textContent = 'No events are scheduled at the moment. These are the most recent sessions; new ones appear here as soon as they are announced.';
+    next.textContent = 'Nothing is scheduled right now. Recent sessions are shown below.';
   }
   if (none) section.querySelectorAll('.deck__controls').forEach((n) => (n.hidden = true));
 
@@ -197,6 +197,11 @@ export function setupEventDeck(events) {
     setInterval(tick, 1000);
   }
 
-  show(lists.upcoming.length || !lists.past.length ? 'upcoming' : 'past', false);
+  // Deep link: ?event=<id> opens that event on the right tab
+  const wanted = new URLSearchParams(location.search).get('event');
+  const linked = wanted && events.find((e) => e.id === wanted);
+  const linkedPast = linked ? lists.past.includes(linked) : false;
+  show(linked ? (linkedPast ? 'past' : 'upcoming') : lists.upcoming.length || !lists.past.length ? 'upcoming' : 'past', false);
+  if (linked) openDetails(linked, linkedPast);
   return lists;
 }
