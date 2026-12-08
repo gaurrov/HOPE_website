@@ -1,14 +1,66 @@
 // Public reads. Only published rows and public columns come back (enforced by RLS in the database).
 import { supabase } from './supabase.js';
 
+// Never throws: a network failure or a denied read answers with `fallback`, so no caller sees an unhandled rejection
 async function run(query, fallback = []) {
-  if (!supabase) return fallback;
-  const { data, error } = await query;
-  if (error) {
-    console.error(error);
+  if (!supabase || !query) return fallback;
+  try {
+    const { data, error } = await query;
+    if (error) {
+      console.warn('Read failed:', error.message || error);
+      return fallback;
+    }
+    return data ?? fallback;
+  } catch (error) {
+    console.warn('Read failed:', error?.message || error);
     return fallback;
   }
-  return data ?? fallback;
+}
+
+// Stale-while-revalidate for read-only public data. The last good answer is kept in sessionStorage for ten
+// minutes: a page opens straight from it while a fresh read refreshes the copy for the next page.
+// Only non-empty answers are stored, so a failed read never becomes a cached "nothing here".
+const CACHE_TTL = 10 * 60e3;
+const cacheKey = (key) => `hope-data:${key}`;
+function readCache(key) {
+  try {
+    const raw = sessionStorage.getItem(cacheKey(key));
+    if (!raw) return undefined;
+    const { t, v } = JSON.parse(raw);
+    return Date.now() - t < CACHE_TTL ? v : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function writeCache(key, v) {
+  try {
+    sessionStorage.setItem(cacheKey(key), JSON.stringify({ t: Date.now(), v }));
+  } catch {
+    /* storage full or blocked */
+  }
+}
+const hasData = (v) => (Array.isArray(v) ? v.length > 0 : v != null && Object.keys(v).length > 0);
+async function runCached(key, build, fallback = []) {
+  const fresh = run(build(), fallback).then((v) => {
+    if (hasData(v)) writeCache(key, v);
+    return v;
+  });
+  const hit = readCache(key);
+  if (hit === undefined) return fresh;
+  return hit;
+}
+// Forget cached answers and memoised requests, so a Retry asks the database again
+export function resetData() {
+  try {
+    Object.keys(sessionStorage)
+      .filter((k) => k.startsWith('hope-data:'))
+      .forEach((k) => sessionStorage.removeItem(k));
+  } catch {
+    /* storage blocked */
+  }
+  batchesRequest = undefined;
+  statsRequest = undefined;
+  allStudentsRequest = undefined;
 }
 
 // Resolve with `fallback` if a request takes longer than `ms` or fails, so a slow network never holds the page
@@ -93,7 +145,7 @@ const trackRank = (t) => (TRACK_ORDER.includes(t) ? TRACK_ORDER.indexOf(t) : TRA
 let batchesRequest;
 // One request per page load, shared by the navigation, the page and the home sections
 export function getBatches() {
-  batchesRequest ??= run(
+  batchesRequest ??= runCached('batches', () =>
     supabase?.from('batches').select('id, slug, name, description, starts_on, ends_on, year, track, is_sample').order('sort_order').order('name'),
   ).then((rows) => {
     if (!rows.length) batchesRequest = undefined; // a failed or empty answer may be retried
@@ -117,8 +169,7 @@ export const getBatchYears = async () => yearsFrom(await getBatches());
 export const getStudents = async (batchId) =>
   studentPhotos(await run(supabase?.from('students').select(STUDENT_COLUMNS).eq('batch_id', batchId).order('full_name')));
 
-export const getAlumni = async () =>
-  studentPhotos(await run(supabase?.from('students').select(STUDENT_COLUMNS).eq('is_alumni', true).order('full_name')));
+export const getAlumni = async () => studentPhotos(await runCached('alumni', () => supabase?.from('students').select(STUDENT_COLUMNS).eq('is_alumni', true).order('full_name')));
 
 // Highly placed students marked by admins for the Top placements wall
 export const getFeatured = async () =>
@@ -133,7 +184,7 @@ export const getFeatured = async () =>
   );
 
 // Admins who chose to appear on the site: name, designation and photo only (see public.get_team)
-export const getTeam = () => run(supabase?.rpc('get_team'));
+export const getTeam = () => runCached('team', () => supabase?.rpc('get_team'));
 
 // { batchId: { students, placed } } from public student rows
 let statsRequest;
@@ -145,7 +196,7 @@ export function getBatchStats() {
   return statsRequest;
 }
 async function loadBatchStats() {
-  const rows = await run(supabase?.from('students').select('batch_id, company'));
+  const rows = await runCached('batch-stats', () => supabase?.from('students').select('batch_id, company'));
   const stats = {};
   rows.forEach((r) => {
     if (!r.batch_id) return;
@@ -159,11 +210,19 @@ async function loadBatchStats() {
 // Every published student with ratings, for the leaderboard, placements and certifications pages
 let allStudentsRequest;
 export function getAllStudents() {
-  allStudentsRequest ??= run(supabase?.from('students').select(STUDENT_COLUMNS).order('full_name')).then((rows) => {
+  allStudentsRequest ??= runCached('students', () => supabase?.from('students').select(STUDENT_COLUMNS).order('full_name')).then((rows) => {
     if (!rows.length) allStudentsRequest = undefined;
     return studentPhotos(rows);
   });
   return allStudentsRequest;
+}
+// The in-training students who stand out: featured first, then the best contest rating, then name
+export const bestRating = (s) => Math.max(0, ...[s.leetcode_rating, s.codeforces_rating, s.codechef_rating].map((n) => Number(n) || 0));
+export async function getTopStudents(limit = 6) {
+  const rows = (await getAllStudents()).filter((s) => s.batch?.year && isInTraining(s.batch.year));
+  return rows
+    .sort((a, b) => Number(!!b.is_featured) - Number(!!a.is_featured) || bestRating(b) - bestRating(a) || a.full_name.localeCompare(b.full_name))
+    .slice(0, limit);
 }
 export const getPlacements = async () => (await getAllStudents()).filter((s) => s.company && s.company.trim());
 
@@ -174,15 +233,17 @@ export const getFeaturedAchievements = async (limit = 4) => {
 
 // Contest and hackathon results; limit to a category and/or one batch
 export async function getAchievements({ category, batchId } = {}) {
-  let q = supabase
-    ?.from('achievements')
-    .select(
-      'id, category, title, organiser, result, position, achieved_on, team_name, summary, url, image_path, is_featured, is_sample, batch:batches(id, slug, name, year, track), members:achievement_members(role, student:students(id, full_name, photo_path, is_sample, batch:batches(year, track)))',
-    )
-    .order('achieved_on', { ascending: false, nullsFirst: false });
-  if (q && category) q = q.eq('category', category);
-  if (q && batchId) q = q.eq('batch_id', batchId);
-  return run(q);
+  return runCached(`achievements:${category || ''}:${batchId || ''}`, () => {
+    let q = supabase
+      ?.from('achievements')
+      .select(
+        'id, category, title, organiser, result, position, achieved_on, team_name, summary, url, image_path, is_featured, is_sample, batch:batches(id, slug, name, year, track), members:achievement_members(role, student:students(id, full_name, photo_path, is_sample, batch:batches(year, track)))',
+      )
+      .order('achieved_on', { ascending: false, nullsFirst: false });
+    if (q && category) q = q.eq('category', category);
+    if (q && batchId) q = q.eq('batch_id', batchId);
+    return q;
+  });
 }
 
 // Projects with their team members; pass a batch id to limit to one batch
@@ -201,21 +262,21 @@ export async function getProjects(batchId) {
 }
 
 // Live numbers for "HOPE in numbers" (counts only what the public can see)
-export const getStats = () => run(supabase?.rpc('get_hope_stats'), null);
+export const getStats = () => runCached('stats', () => supabase?.rpc('get_hope_stats'), null);
 
 // 24 → "24 LPA", 9.5 → "9.5 LPA"
 export const formatPackage = (lpa) => (lpa == null ? '' : `${Number(lpa)} LPA`);
 
 export const getMentors = async () =>
   withStandIns(
-    await run(supabase?.from('mentors').select('id, full_name, role, department, teaches, photo_path, is_sample').order('sort_order').order('full_name')),
+    await runCached('mentors', () => supabase?.from('mentors').select('id, full_name, role, department, teaches, photo_path, is_sample').order('sort_order').order('full_name')),
     'photo_path',
     'mentor',
   );
 
 export const getEvents = async () =>
   withStandIns(
-    await run(supabase?.from('events').select('id, title, starts_at, ends_at, venue, summary, description, poster_path, register_url, is_sample').order('starts_at')),
+    await runCached('events', () => supabase?.from('events').select('id, title, starts_at, ends_at, venue, summary, description, poster_path, register_url, is_sample').order('starts_at')),
     'poster_path',
     'event',
   );

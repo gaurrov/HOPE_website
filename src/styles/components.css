@@ -287,3 +287,27 @@ dialog.event-panel::backdrop {
   flex-wrap: wrap;
   gap: var(--s-3);
 }
+
+/* "Taking longer than usual" with a Retry button */
+.slow {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius);
+  color: var(--ink-3);
+}
+.slow p {
+  margin: 0;
+}
+
+/* Areas that fill in after data arrives */
+.is-pending {
+  visibility: hidden;
+}
+.loading {
+  margin: 0;
+  padding: var(--s-5) 0;
+  color: var(--ink-3);
+}

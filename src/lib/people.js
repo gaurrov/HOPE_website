@@ -251,6 +251,34 @@ export function peopleBrowser(root, { showBatch = false, emptyText = 'No student
   };
 }
 
+// Results only, for pages that own their toolbar (alumni): the caller filters and sorts, this draws cards or rows
+export function peopleResults(root, { showBatch = true } = {}) {
+  const results = el('ul', 'pb__results');
+  root.replaceChildren(results);
+  let projects = [];
+  const open = (s) => openProfile(s, projects);
+  return {
+    setProjects(next) {
+      projects = next;
+    },
+    open,
+    // `empty` is a node shown instead of the list when `list` has no one in it
+    show(list, view, empty, animate = false) {
+      results.className = `pb__results pb__results--${view}`;
+      if (!list.length) {
+        const li = el('li', 'pb__empty');
+        li.append(empty);
+        results.replaceChildren(li);
+        return;
+      }
+      const make = view === 'list' ? studentRow : studentCard;
+      results.replaceChildren(...list.map((s) => make(s, showBatch, open)));
+      fillAllFrames(results);
+      if (animate) deal([...results.children]);
+    },
+  };
+}
+
 // ---------- Projects ----------
 export function projectCards(box, projects, onMember) {
   if (!projects.length) {

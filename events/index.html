@@ -12,11 +12,32 @@
 
     <!--@include header-->
 
-    <main id="main" class="page page--stub">
+    <main id="main" class="page page--people">
       <p class="page__eyebrow">What is on</p>
       <h1 class="page__title">Events</h1>
       <p class="page__lead">Workshops, contests and talks run by HOPE.</p>
-      <div class="stub-body"></div>
+
+      <div class="events-status"><p class="loading">Loading events</p></div>
+      <section class="events" aria-label="Events" hidden>
+        <div class="events__head">
+          <div class="events__tabs" role="tablist" aria-label="Event lists">
+            <button class="events__tab" role="tab" id="tab-upcoming" aria-controls="deck" aria-selected="true" data-list="upcoming" type="button">Coming up <span class="events__count"></span></button>
+            <button class="events__tab" role="tab" id="tab-past" aria-controls="deck" aria-selected="false" data-list="past" type="button">Past <span class="events__count"></span></button>
+          </div>
+        </div>
+        <p class="events__next" aria-live="off" hidden></p>
+        <div class="deck" id="deck" role="tabpanel" aria-labelledby="tab-upcoming" tabindex="0">
+          <ul class="deck__track"></ul>
+        </div>
+        <div class="deck__controls">
+          <button class="icon-btn deck__prev" type="button" aria-label="Previous events">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="icon-btn deck__next" type="button" aria-label="Next events">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </section>
     </main>
 
     <!--@include footer-->

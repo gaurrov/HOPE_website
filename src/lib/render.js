@@ -1,6 +1,6 @@
 // Card builders shared by the public pages. Text goes in via textContent, never innerHTML.
 import { recordFrame } from '../frames.js';
-import { employmentLine, formatPackage, groupLabel } from './data.js';
+import { employmentLine, formatPackage, groupLabel, resetData } from './data.js';
 
 export function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -21,6 +21,21 @@ export function safeUrl(url) {
 
 export function emptyState(text) {
   return el('p', 'empty', text);
+}
+
+// "Taking longer than usual" with a Retry button. `onRetry` defaults to a clean reload of the page.
+export function slowState(text, onRetry) {
+  const box = el('div', 'slow');
+  box.setAttribute('role', 'status');
+  const b = el('button', 'btn btn--sm btn--ghost', 'Retry');
+  b.type = 'button';
+  b.addEventListener('click', () => {
+    resetData();
+    if (onRetry) onRetry();
+    else location.reload();
+  });
+  box.append(el('p', '', text), b);
+  return box;
 }
 
 export function mentorCard(m) {

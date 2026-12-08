@@ -143,24 +143,23 @@ export function filterBar(box, fields, state, defaults, onChange) {
     writeState(state, defaults);
     onChange(state);
   }
+  // A value from the address that is not one of the choices (an old or mistyped link) falls back to the default
+  fields.forEach((f) => {
+    if (f.options && !f.options.some(([v]) => v === state[f.key])) state[f.key] = defaults[f.key] ?? '';
+  });
   sync();
   return {
     sync,
-    setCount(shown, total) {
-      count.textContent = total ? `Showing ${shown} of ${total}` : '';
+    foot: box.lastChild,
+    // The count is only worth saying once a filter narrows the list ("Showing 3 of 8"); unfiltered it repeats the page
+    setCount(shown, total, noun = '') {
+      count.textContent = total && active() ? `Showing ${shown} of ${total}${noun ? ` ${noun}` : ''}` : '';
     },
   };
 }
 
-export const noMatch = (onClear) => {
-  const box = el('div', 'nomatch');
-  box.append(emptyState('Nothing matches those filters.'));
-  const b = el('button', 'fbar__clear', 'Clear filters');
-  b.type = 'button';
-  b.addEventListener('click', onClear);
-  box.append(b);
-  return box;
-};
+// One sentence; the bar's own "Clear filters" button sits directly above it, so there is only one
+export const noMatch = (text = 'Nothing matches those filters. Use Clear filters above to see everything again.') => emptyState(text);
 
 // ---------- Certificates ----------
 const certKey = (c) => String(c).trim().replace(/\s+/g, ' ').toLowerCase();

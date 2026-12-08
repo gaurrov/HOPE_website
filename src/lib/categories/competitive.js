@@ -7,11 +7,10 @@ import { load, section } from './common.js';
 const PLATFORMS = { leetcode: ['LeetCode', 'leetcode_rating'], codeforces: ['Codeforces', 'codeforces_rating'], codechef: ['CodeChef', 'codechef_rating'] };
 const SORTS = [['newest', 'Newest'], ['best', 'Best rank']];
 const DEFAULTS = { year: '', group: '', q: '', sort: 'newest', platform: 'leetcode' };
-const TOP = 25;
+const TOP = 10;
 
 export async function render(box, { openStudent }) {
-  const [resultsReq, studentsReq] = [getAchievements({ category: 'competitive-programming' }), getAllStudents()];
-  const both = Promise.all([resultsReq, studentsReq]);
+  const both = () => Promise.all([getAchievements({ category: 'competitive-programming' }), getAllStudents()]);
   await load(box, both, ([results, students]) => draw(box, results, students, openStudent));
 }
 
@@ -55,7 +54,7 @@ function draw(box, results, students, openStudent) {
     rows = [...rows].sort(state.sort === 'best' ? byBestPlace : byNewest);
     bar.setCount(rows.length, results.length);
     if (!results.length) resultsBox.replaceChildren(emptyState('Contest results will be listed here once they are added.'));
-    else if (!rows.length) resultsBox.replaceChildren(noMatch(clearAll));
+    else if (!rows.length) resultsBox.replaceChildren(noMatch());
     else achievementList(resultsBox, rows, openStudent);
 
     // Leaderboard
@@ -84,7 +83,7 @@ function draw(box, results, students, openStudent) {
     const parts = [switcher];
     if (!ranked.length) {
       const any = rated.some((s) => s[col] != null);
-      parts.push(any ? noMatch(clearAll) : emptyState(`No ratings have been added for ${name} yet.`));
+      parts.push(any ? noMatch() : emptyState(`No ratings have been added for ${name} yet.`));
     } else {
       const list = el('ol', 'lboard');
       ranked.slice(0, showAll ? ranked.length : TOP).forEach((s, i) => {
@@ -102,21 +101,12 @@ function draw(box, results, students, openStudent) {
         more.addEventListener('click', () => {
           showAll = true;
           paint();
-          boardBox.querySelector('.lboard__row:nth-child(26) button')?.focus();
+          boardBox.querySelector(`.lboard__row:nth-child(${TOP + 1}) button`)?.focus();
         });
         parts.push(more);
       }
     }
     boardBox.replaceChildren(...parts);
-  }
-
-  function clearAll() {
-    Object.assign(state, { year: '', group: '', q: '' });
-    bar.sync();
-    const url = new URL(location.href);
-    ['year', 'group', 'q'].forEach((k) => url.searchParams.delete(k));
-    history.replaceState(null, '', url);
-    paint();
   }
 
   box.replaceChildren(barBox, resultsSec, boardSec);

@@ -66,8 +66,9 @@
   font-weight: 600;
 }
 @media (min-width: 900px) {
+  /* Fractions, not "auto": every row gets identical columns, so the text lines up from row to row */
   .acat__row {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) auto;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
     align-items: center;
   }
 }
@@ -218,12 +219,13 @@
   }
 }
 @media (min-width: 960px) {
+  /* One grid for every filter bar: equal columns wide enough for "Package, high to low", search twice as wide */
   .fbar {
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
   }
-  .fbar__field--search {
-    grid-column: span 2;
-  }
+}
+.fbar__input {
+  text-overflow: ellipsis;
 }
 .nomatch {
   display: grid;
@@ -339,10 +341,12 @@
   font-family: var(--font-serif);
   font-size: 1.25rem;
   font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 @media (min-width: 900px) {
   .plist__row {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr) 8ch;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr) 11ch;
   }
   .plist__job,
   .plist__group {

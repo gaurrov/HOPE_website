@@ -1,7 +1,7 @@
 // Hackathons: results with teams, filters and a few header figures.
 import { el, emptyState } from '../render.js';
 import { getAchievements } from '../data.js';
-import { achievementList, filterBar, readState, writeState, yearOptions, GROUP_OPTIONS, matchesBatch, noMatch, memberStudents, byNewest, byBestPlace } from '../achievements.js';
+import { achievementList, filterBar, readState, yearOptions, GROUP_OPTIONS, matchesBatch, noMatch, memberStudents, byNewest, byBestPlace } from '../achievements.js';
 import { load, statsList } from './common.js';
 
 const SORTS = [['newest', 'Newest'], ['best', 'Best result']];
@@ -9,7 +9,7 @@ const RESULTS = [['', 'All results'], ['podium', 'Podium'], ['winners', 'Winners
 const DEFAULTS = { year: '', group: '', result: '', q: '', sort: 'newest' };
 
 export async function render(box, { openStudent }) {
-  await load(box, getAchievements({ category: 'hackathon' }), (rows) => draw(box, rows, openStudent), 'Hackathons');
+  await load(box, () => getAchievements({ category: 'hackathon' }), (rows) => draw(box, rows, openStudent), 'Hackathons');
 }
 
 function draw(box, all, openStudent) {
@@ -35,13 +35,6 @@ function draw(box, all, openStudent) {
     () => paint(),
   );
 
-  function clearAll() {
-    Object.assign(state, { year: '', group: '', result: '', q: '' });
-    bar.sync();
-    writeState(state, DEFAULTS);
-    paint();
-  }
-
   function paint() {
     const q = state.q.toLowerCase();
     let rows = all.filter((r) => matchesBatch(r.batch, state));
@@ -56,7 +49,7 @@ function draw(box, all, openStudent) {
       ['Podium finishes', rows.filter((r) => r.position && r.position <= 3).length],
     ]);
     statsBox.replaceChildren(...(stats ? [stats] : []));
-    if (!rows.length) listBox.replaceChildren(noMatch(clearAll));
+    if (!rows.length) listBox.replaceChildren(noMatch());
     else achievementList(listBox, rows, openStudent);
   }
 

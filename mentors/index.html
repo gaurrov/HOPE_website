@@ -12,11 +12,21 @@
 
     <!--@include header-->
 
-    <main id="main" class="page page--stub">
+    <main id="main" class="page page--people">
       <p class="page__eyebrow">People</p>
       <h1 class="page__title">Mentors</h1>
-      <p class="page__lead">The college assigns mentors to each batch.</p>
-      <div class="stub-body"></div>
+      <p class="page__lead">The college assigns mentors to each batch. They run the weekly sessions in the lab and review the work students build.</p>
+
+      <section class="mentors" aria-label="Mentors">
+        <div class="mentors-body"><p class="loading">Loading mentors</p></div>
+      </section>
+
+      <!-- The HOPE team: shown only when at least one admin chose to appear -->
+      <section class="team" aria-labelledby="team-title" hidden>
+        <h2 id="team-title">The HOPE team</h2>
+        <p class="section-note">The coordinators who run HOPE and keep this site up to date.</p>
+        <div class="team-body"></div>
+      </section>
     </main>
 
     <!--@include footer-->

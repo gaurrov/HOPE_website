@@ -3,7 +3,7 @@
 import { initInner } from './inner.js';
 import {
   getBatches, yearsFrom, getBatchStats, getStudents, getProjects, getAchievements,
-  TRACKS, trackLabel, statusLabel, batchHref, formatDate, settle,
+  TRACKS, trackLabel, statusLabel, batchHref, formatDate, settle, resetData,
 } from '../lib/data.js';
 import { el } from '../lib/render.js';
 import { peopleBrowser, projectCards, placementsBoard } from '../lib/people.js';
@@ -48,7 +48,7 @@ function loadGroup(batch) {
   return loaded.get(batch.id);
 }
 
-function notFound(message, years) {
+function notFound(message, years, retry = false) {
   document.title = 'Batch not found | HOPE';
   title.textContent = 'No batch here';
   $('.yhead').hidden = true;
@@ -66,6 +66,17 @@ function notFound(message, years) {
   years.forEach((y) => add(`/batches/${y.year}/`, `${y.year} batch`));
   $('.loading').hidden = true;
   add('/batches/', 'All batches');
+  if (retry) {
+    const li = el('li');
+    const b = el('button', 'btn btn--sm btn--ghost', 'Retry');
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      resetData();
+      location.reload();
+    });
+    li.append(b);
+    links.prepend(li);
+  }
   $('.notfound').hidden = false;
 }
 
@@ -215,11 +226,19 @@ function showYear(year, years, batches, { standalone = false } = {}) {
     text.hidden = false;
     tabsWrap.hidden = true;
     const request = loadGroup(batch);
-    const { value, timedOut } = await settle(request, 12000);
+    const { value, timedOut } = await settle(request, 5000);
     if (mine !== token) return;
     if (timedOut) {
       bodyStats.hidden = true;
-      text.textContent = 'This group is taking longer than usual to load. It will appear here as soon as it arrives.';
+      text.textContent = 'This group is taking longer than usual to load. It will appear here as soon as it arrives. ';
+      const retry = el('button', 'btn btn--sm btn--ghost', 'Retry');
+      retry.type = 'button';
+      retry.addEventListener('click', () => {
+        resetData();
+        loaded.delete(batch.id);
+        render();
+      });
+      text.append(retry);
       request.then(() => mine === token && render());
       return;
     }
@@ -273,14 +292,14 @@ function showYear(year, years, batches, { standalone = false } = {}) {
 
 async function start() {
   const request = getBatches();
-  const { value, timedOut } = await settle(request, 10000);
+  const { value, timedOut } = await settle(request, 4000);
   const batches = value || [];
   const years = yearsFrom(batches);
   document.querySelectorAll('.is-pending').forEach((n) => n.classList.remove('is-pending'));
   $('.loading').hidden = true;
   if (!batches.length) {
     const asked = /^\d{4}$/.test(wanted);
-    notFound(timedOut ? 'Batch details are taking longer than usual to load. They will appear here as soon as they arrive.' : 'Batch details could not be loaded. Check your connection and reload the page.', []);
+    notFound(timedOut ? 'Batch details are taking longer than usual to load. They will appear here as soon as they arrive.' : 'Batch details could not be loaded. Check your connection and try again.', [], true);
     title.textContent = asked ? `${wanted} batch` : 'Batch';
     document.title = `${asked ? `${wanted} batch` : 'Batch'} | HOPE`;
     if (timedOut) request.then((late) => late.length && location.reload());

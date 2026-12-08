@@ -1,141 +1,148 @@
+// Home: hero, About HOPE, Current top students and Current batches, all from the live records.
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/chrome.css';
 import './styles/sections.css';
 
-import { fillAllFrames, setSiteMedia } from './frames.js';
-import { getSiteMedia, getMentors, getEvents, getCompanies, getBatches, getBatchStats, getFeatured, getTeam, getStats, withTimeout } from './lib/data.js';
-import { el, emptyState, mentorCard, placementCard, teamCard } from './lib/render.js';
-import { reveal, setupFaq } from './modules/reveal.js';
-import { setupEventDeck } from './modules/events.js';
+// Old section links keep working: the events and mentors sections now have pages of their own
+const MOVED = { events: '/events/', mentors: '/mentors/', team: '/mentors/' };
+const hash = decodeURIComponent(location.hash.slice(1));
+// Wait for the page's own view transition to finish first, or the browser logs a skipped transition
+if (MOVED[hash]) setTimeout(() => location.replace(MOVED[hash]), 400);
+
+import { fillAllFrames, setSiteMedia, recordFrame } from './frames.js';
+import {
+  getSiteMedia, getBatches, getBatchStats, getStats, getTopStudents, yearsFrom, isInTraining, statusLabel,
+  batchHref, groupLabel, employmentLine, TRACKS, withTimeout,
+} from './lib/data.js';
+import { el, emptyState } from './lib/render.js';
+import { load } from './lib/categories/common.js';
+import { reveal } from './modules/reveal.js';
 import { setupChrome } from './modules/chrome.js';
 
-function renderMentors(mentors) {
-  const grid = document.querySelector('.mentors__grid');
-  if (!mentors.length) {
-    grid.replaceWith(emptyState('The mentors assigned by the college will be listed here.'));
-    return;
-  }
-  mentors.forEach((m) => grid.append(mentorCard(m)));
-  grid.style.minHeight = '0';
-}
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const $ = (sel) => document.querySelector(sel);
 
-// The two batch panels show the first two batches with live counts
-function renderBatches(batches, stats) {
-  const panels = document.querySelectorAll('.split__panel');
-  panels.forEach((panel, i) => {
-    const b = batches[i];
-    if (!b) return panel.remove();
-    const st = stats[b.id] || { students: 0, placed: 0 };
-    panel.querySelector('.split__name').textContent = b.name;
-    panel.querySelector('.split__desc').textContent = b.description || 'Selected by the college and trained together, week after week, in the lab.';
-    panel.querySelector('.split__meta').textContent = st.students
-      ? `${st.students} ${st.students === 1 ? 'student' : 'students'}${st.placed ? `, ${st.placed} placed or working` : ''}`
-      : 'Students will be listed soon.';
-    panel.querySelector('.split__go').textContent = st.students ? `See all ${st.students} students` : 'See the batch';
-    panel.href = `/batches/${b.slug}/`;
-  });
-  if (!batches.length) {
-    document.querySelector('.split__grid').replaceWith(emptyState('Batches will appear here once they are added.'));
-  }
-}
-
-// One sentence under the hero, written from the live records; hidden when they are empty
+// ---------- Hero fact and the About figures (get_hope_stats) ----------
 function renderHeroFact(stats, batches) {
-  const p = document.querySelector('.hero__fact');
+  const p = $('.hero__fact');
   const students = Number(stats?.students) || 0;
   const placed = Number(stats?.placed) || 0;
   const companies = Number(stats?.companies) || 0;
   if (!students) return p.remove();
   const num = (n) => el('strong', '', String(n));
-  const parts = [num(students), batches.length ? ` students have trained in ${batches.length === 1 ? 'one batch' : `${batches.length} batches`}` : ' students have trained with HOPE'];
+  const years = yearsFrom(batches).length;
+  const parts = [num(students), years ? ` students have trained across ${plural(years, 'passing-out year', 'passing-out years')}` : ' students have trained with HOPE'];
   if (placed) parts.push(', and ', num(placed), ' are placed or working');
   if (placed && companies) parts.push(' at ', num(companies), companies === 1 ? ' company' : ' companies');
   p.replaceChildren(...parts.map((x) => (typeof x === 'string' ? document.createTextNode(x) : x)), '.');
   p.classList.remove('is-pending');
 }
 
-function renderPlacements(featured) {
-  const wall = document.querySelector('.placements__wall');
-  if (!featured.length) {
-    wall.replaceWith(emptyState('Top placements will be shown here as HOPE students receive their offers.'));
-    return;
-  }
-  // Show whole rows only (6 fills two rows of three, 3 fills one), so the wall never ends in a lone card
-  const shown = featured.length >= 6 ? 6 : featured.length >= 3 ? 3 : featured.length;
-  featured.slice(0, shown).forEach((s) => wall.append(placementCard(s)));
-  wall.style.minHeight = '0';
-}
-
-function renderTeam(team) {
-  const grid = document.querySelector('.team__grid');
-  // Visitors shouldn't see a section that only says "coming soon"; it appears once an admin opts in
-  if (!team.length) {
-    document.getElementById('team')?.remove();
-    return;
-  }
-  team.forEach((a) => grid.append(teamCard(a)));
-}
-
-// HOPE in numbers: final values straight into the page
-function renderStats(stats) {
-  document.querySelectorAll('[data-num]').forEach((dd) => {
+function renderNumbers(stats) {
+  const dl = $('.about__stats');
+  const cells = [...dl.querySelectorAll('[data-num]')];
+  let any = false;
+  cells.forEach((dd) => {
     const v = stats?.[dd.dataset.num];
     const n = v == null ? null : Number(v);
-    dd.textContent = n == null || (n === 0 && dd.dataset.suffix) ? '-' : `${n}${dd.dataset.suffix || ''}`;
+    const empty = n == null || n === 0;
+    if (!empty) any = true;
+    dd.textContent = empty ? '-' : `${n}${dd.dataset.suffix || ''}`;
   });
+  if (any) dl.hidden = false;
+  else dl.remove();
 }
 
-function renderCompanies(companies) {
-  if (!companies.length) return;
-  const section = document.querySelector('.alumni');
-  const list = section.querySelector('.marquee__list');
-  companies.forEach((name) => list.append(el('li', 'company', name)));
-  section.hidden = false;
+// ---------- Current top students ----------
+// One line of what makes the student stand out: best contest rating, else where they work, else skills
+function highlight(s) {
+  const ratings = [['LeetCode', s.leetcode_rating], ['Codeforces', s.codeforces_rating], ['CodeChef', s.codechef_rating]].filter(([, r]) => r != null);
+  if (ratings.length) {
+    const [name, r] = ratings.sort((a, b) => b[1] - a[1])[0];
+    return `${name} ${r}`;
+  }
+  return employmentLine(s) || (s.skills || []).slice(0, 3).join(', ');
 }
 
-// Fetch the content, then build everything that depends on it
-async function buildPage() {
-  const [media, mentors, events, companies, batches, stats, featured, team, numbers] = await Promise.all([
-    withTimeout(getSiteMedia(), {}),
-    withTimeout(getMentors(), []),
-    withTimeout(getEvents(), []),
-    withTimeout(getCompanies(), []),
-    withTimeout(getBatches(), []),
-    withTimeout(getBatchStats(), {}),
-    withTimeout(getFeatured(), []),
-    withTimeout(getTeam(), []),
-    withTimeout(getStats(), null),
-  ]);
-  setSiteMedia(media);
-  renderBatches(batches, stats);
-  renderPlacements(featured);
-  renderTeam(team);
-  renderStats(numbers);
-  renderHeroFact(numbers, batches);
-  renderMentors(mentors);
-  setupEventDeck(events);
-  renderCompanies(companies);
-  fillAllFrames();
+function drawTops(box, students) {
+  if (!students.length) {
+    box.replaceChildren(emptyState('Top students from the batches in training will be listed here.'));
+    return;
+  }
+  const list = el('ul', 'tops__list');
+  students.forEach((s) => {
+    const li = el('li', 'top');
+    const a = el('a', 'top__link');
+    a.href = batchHref(s.batch, { student: s.id });
+    const text = el('span', 'top__text');
+    text.append(el('span', 'top__name', s.full_name), el('span', 'top__group', groupLabel(s.batch)));
+    const line = highlight(s);
+    if (line) text.append(el('span', 'top__line', line));
+    a.append(recordFrame({ path: s.photo_path, alt: '', className: 'top__photo', initialsOf: s.full_name }), text);
+    a.setAttribute('aria-label', `${s.full_name}, ${groupLabel(s.batch)}${line ? `, ${line}` : ''}. Open profile`);
+    li.append(a);
+    list.append(li);
+  });
+  box.replaceChildren(list);
+  fillAllFrames(box);
+  reveal('.tops__list > li', { stagger: 0.05 });
+}
+
+// ---------- Current batches ----------
+function drawBatches(box, [batches, stats]) {
+  const years = yearsFrom(batches).filter((y) => isInTraining(y.year));
+  if (!years.length) {
+    box.replaceChildren(emptyState('Batches in training will appear here once they are added.'));
+    return;
+  }
+  const haveStats = Object.keys(stats).length > 0; // a failed count read must not read as "no students"
+  const list = el('ul', 'cbatch__list');
+  years.forEach(({ year, groups }) => {
+    const li = el('li', 'cbatch');
+    const lead = el('div', 'cbatch__lead');
+    const h = el('h3', 'cbatch__year');
+    const yl = el('a', '', String(year));
+    yl.href = `/batches/${year}/`;
+    h.append(yl);
+    lead.append(h, el('p', 'cbatch__status', statusLabel(year)));
+
+    const rows = el('ul', 'cbatch__groups');
+    Object.keys(TRACKS).forEach((track) => {
+      const b = groups.find((g) => g.track === track);
+      if (!b) return;
+      const row = el('li', 'cbatch__group');
+      const a = el('a', 'cbatch__name', TRACKS[track]);
+      a.href = batchHref(b);
+      const n = stats[b.id]?.students || 0;
+      row.append(a);
+      if (haveStats) row.append(el('span', 'cbatch__count', n ? plural(n, 'student', 'students') : 'Students will be listed soon'));
+      rows.append(row);
+    });
+    const open = el('a', 'cbatch__open', `Open ${year}`);
+    open.href = `/batches/${year}/`;
+    li.append(lead, rows, open);
+    list.append(li);
+  });
+  box.replaceChildren(list);
+  reveal('.cbatch', { stagger: 0.05 });
 }
 
 async function boot() {
   setupChrome();
-  setupFaq();
-  await buildPage();
+  // An admin-uploaded hero photo wins over the bundled one, so give the lookup a moment before filling the slot
+  setSiteMedia(await withTimeout(getSiteMedia(), {}, 2500));
+  fillAllFrames();
   reveal('main section:not(.hero) h2');
-  reveal('.stats--home .stat', { stagger: 0.05 });
-  reveal('.tracks__list .track', { stagger: 0.05 });
-  reveal('.split__panel', { stagger: 0.05 });
-  reveal('.placements__wall > li', { stagger: 0.05 });
-  reveal('.mentors__grid > li', { stagger: 0.05 });
-  reveal('.team__grid > li', { stagger: 0.05 });
-  reveal('.faq__item');
 
-  // A section link from another page (e.g. /#mentors): content above may have changed height, so land again
-  const id = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '';
-  document.getElementById(id)?.scrollIntoView({ block: 'start' });
+  // Figures fill in when they arrive; with no records they are removed rather than shown as dashes
+  Promise.all([getStats(), getBatches()]).then(([stats, batches]) => {
+    renderNumbers(stats);
+    renderHeroFact(stats, batches);
+  });
+  load($('.tops__body'), getTopStudents, (rows) => drawTops($('.tops__body'), rows), 'Students');
+  load($('.cbatches__body'), () => Promise.all([getBatches(), getBatchStats()]), (data) => drawBatches($('.cbatches__body'), data), 'Batches');
 }
 
-boot();
+if (!MOVED[hash]) boot();

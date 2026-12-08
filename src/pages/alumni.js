@@ -1,67 +1,143 @@
-import { initInner, renderChips } from './inner.js';
-import { getAlumni, getProjects, formatPackage, withTimeout } from '../lib/data.js';
-import { peopleBrowser } from '../lib/people.js';
-import { emptyState } from '../lib/render.js';
+// /alumni/: graduates with filters (year, group, placement, company), search, sort and a grid or list view.
+// Every choice is mirrored in the address (defaults left out), so a reload or a shared link shows the same list.
+import { initInner } from './inner.js';
+import '../styles/achievements.css';
+import { getAlumni, getProjects, formatPackage } from '../lib/data.js';
+import { peopleResults } from '../lib/people.js';
+import { el, emptyState } from '../lib/render.js';
+import { filterBar, readState, writeState, yearOptions, GROUP_OPTIONS, matchesBatch, noMatch } from '../lib/achievements.js';
+import { load } from '../lib/categories/common.js';
 
-const chipsBox = document.querySelector('.chips');
-const box = document.querySelector('.alumni-browser');
+const box = document.querySelector('.alumni-body');
 const statsBox = document.querySelector('.alumni-stats');
 
-// Every figure comes from the published rows, so the cards can't drift from the list below them
-function renderStats(alumni) {
-  if (!alumni.length) return;
-  const placed = alumni.filter((a) => a.company).length;
-  const paid = alumni.filter((a) => a.package_lpa != null);
+const STATUS = [['', 'Any status'], ['working', 'Working'], ['placed', 'Placed'], ['none', 'Not placed yet']];
+const SORTS = [['name', 'Name, A to Z'], ['package', 'Highest package'], ['year', 'Year, newest first']];
+const DEFAULTS = { year: '', group: '', status: '', company: '', q: '', sort: 'name', view: 'grid' };
+
+const statusOf = (s) => (!s.company ? 'none' : s.employment === 'working' ? 'working' : 'placed');
+
+// Every figure comes from the rows currently shown
+function renderStats(rows) {
+  if (!rows.length) {
+    statsBox.hidden = true;
+    return;
+  }
+  const placed = rows.filter((a) => a.company).length;
+  const paid = rows.filter((a) => a.package_lpa != null);
   const top = paid.reduce((best, a) => (!best || Number(a.package_lpa) > Number(best.package_lpa) ? a : best), null);
   const average = paid.reduce((sum, a) => sum + Number(a.package_lpa), 0) / (paid.length || 1);
   const cards = [
-    ['Graduates', alumni.length, 'Listed on this page'],
+    ['Graduates', rows.length, 'In this list'],
     ...(top
       ? [
           ['Top package', formatPackage(top.package_lpa), top.company ? `At ${top.company}` : ''],
-          ['Average package', formatPackage(average.toFixed(1)), `Across ${paid.length} published`],
+          ['Average package', formatPackage(Math.round(average * 10) / 10), `Across ${paid.length} published`],
         ]
       : []),
-    ['Placement rate', `${Math.round((placed / alumni.length) * 100)}%`, `${placed} of ${alumni.length} placed or working`],
+    ['Placement rate', `${Math.round((placed / rows.length) * 100)}%`, `${placed} of ${rows.length} placed or working`],
   ];
   statsBox.replaceChildren(
     ...cards.map(([label, value, sub]) => {
-      const card = document.createElement('div');
-      card.className = 'astat-card';
-      [['astat-label', label], ['astat-value', value], ['astat-sub', sub]].forEach(([className, text]) => {
-        const span = document.createElement('span');
-        span.className = className;
-        span.textContent = text;
-        card.append(span);
-      });
+      const card = el('div', 'astat-card');
+      card.append(el('span', 'astat-label', label), el('span', 'astat-value', String(value)));
+      if (sub) card.append(el('span', 'astat-sub', sub));
       return card;
     }),
   );
   statsBox.hidden = false;
 }
 
-async function start() {
-  const [alumni, projects] = await Promise.all([withTimeout(getAlumni(), []), withTimeout(getProjects(), [])]);
-  if (!alumni.length) {
-    // Nothing to search or filter: one sentence instead of controls above an empty list
-    chipsBox.hidden = true;
+function draw(all) {
+  if (!all.length) {
+    statsBox.hidden = true;
     box.replaceChildren(emptyState('Alumni will be listed here as batches graduate.'));
     return;
   }
-  renderStats(alumni);
-  const browser = peopleBrowser(box, { showBatch: true, emptyText: 'Alumni will be listed here as batches graduate.' });
+  const companies = [...new Set(all.filter((a) => a.company?.trim()).map((a) => a.company.trim()))].sort((a, b) => a.localeCompare(b));
+  const saved = (() => {
+    try {
+      return localStorage.getItem('hope-view') === 'list' ? 'list' : 'grid';
+    } catch {
+      return 'grid';
+    }
+  })();
+  const years = yearOptions(all.map((a) => a.batch));
+  const state = readState(Object.keys(DEFAULTS), { ...DEFAULTS, view: saved }, {
+    year: years.map(([v]) => v).filter(Boolean),
+    group: ['elite', 'batch-2'],
+    status: ['working', 'placed', 'none'],
+    sort: SORTS.map(([v]) => v),
+    view: ['grid', 'list'],
+    company: companies,
+  });
+  const barBox = el('div', 'fbar-wrap');
+  const results = el('div', 'alumni-results');
+  const list = peopleResults(results, { showBatch: true });
+  box.replaceChildren(barBox, results);
 
-  // Batch chips narrow the list; the browser handles search, filters, sort and layout
-  const batches = [...new Map(alumni.filter((a) => a.batch).map((a) => [a.batch.slug, a.batch])).values()];
-  if (batches.length < 2) chipsBox.hidden = true;
-  const setActive = renderChips(chipsBox, [{ label: 'All batches', value: '' }, ...batches.map((b) => ({ label: b.name, value: b.slug }))], show);
+  const bar = filterBar(
+    barBox,
+    [
+      { key: 'year', label: 'Year', options: years },
+      { key: 'group', label: 'Group', options: GROUP_OPTIONS },
+      { key: 'status', label: 'Placement', options: STATUS },
+      { key: 'company', label: 'Company', options: [['', 'All companies'], ...companies.map((c) => [c, c])] },
+      { key: 'q', label: 'Search', search: true, placeholder: 'Name, skill or company' },
+      { key: 'sort', label: 'Sort', options: SORTS, sticky: true },
+    ],
+    state,
+    DEFAULTS,
+    () => paint(true),
+  );
+  // Grid or list switch sits at the end of the bar's footer
+  const views = el('div', 'pb__views');
+  views.setAttribute('role', 'group');
+  views.setAttribute('aria-label', 'Layout');
+  const viewBtns = ['grid', 'list'].map((v) => {
+    const b = el('button', 'pb__view', v === 'grid' ? 'Grid' : 'List');
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      state.view = v;
+      try {
+        localStorage.setItem('hope-view', v);
+      } catch {
+        /* storage blocked */
+      }
+      writeState(state, DEFAULTS);
+      paint(true);
+    });
+    views.append(b);
+    return b;
+  });
+  bar.foot.append(views);
 
-  function show(slug) {
-    setActive(slug);
-    browser.set(slug ? alumni.filter((a) => a.batch?.slug === slug) : alumni, projects);
+  function paint(animate) {
+    const q = state.q.toLowerCase();
+    let rows = all.filter(
+      (a) =>
+        matchesBatch(a.batch, state) &&
+        (!state.status || statusOf(a) === state.status) &&
+        (!state.company || a.company?.trim() === state.company) &&
+        (!q || [a.full_name, a.company, ...(a.skills || []), ...(a.certifications || [])].some((v) => (v || '').toLowerCase().includes(q))),
+    );
+    rows = rows.sort((a, b) => {
+      if (state.sort === 'package') return (b.package_lpa ?? -1) - (a.package_lpa ?? -1) || a.full_name.localeCompare(b.full_name);
+      if (state.sort === 'year') return (b.batch?.year ?? 0) - (a.batch?.year ?? 0) || a.full_name.localeCompare(b.full_name);
+      return a.full_name.localeCompare(b.full_name);
+    });
+    bar.setCount(rows.length, all.length);
+    renderStats(rows);
+    viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent.toLowerCase() === state.view)));
+    list.show(rows, state.view, noMatch('No alumni match those filters. Use Clear filters above to see everyone again.'), animate);
   }
-  show('');
+
+  paint(false);
+  getProjects().then((projects) => list.setProjects(projects));
+  const id = new URLSearchParams(location.search).get('student');
+  const s = id && all.find((x) => x.id === id);
+  if (s) list.open(s);
 }
 
 initInner();
-start();
+load(box, getAlumni, draw, 'Alumni');

@@ -1,14 +1,14 @@
 // Certifications: certificates aggregated from student records, with their holders.
 import { el, emptyState } from '../render.js';
 import { getAllStudents, groupLabel } from '../data.js';
-import { aggregateCertificates, filterBar, readState, writeState, yearOptions, GROUP_OPTIONS, matchesBatch, noMatch } from '../achievements.js';
+import { aggregateCertificates, filterBar, readState, yearOptions, GROUP_OPTIONS, matchesBatch, noMatch } from '../achievements.js';
 import { load, statsList } from './common.js';
 
 const SORTS = [['holders', 'Most holders'], ['name', 'Name, A to Z']];
 const DEFAULTS = { year: '', group: '', q: '', sort: 'holders' };
 
 export async function render(box, { openStudent }) {
-  await load(box, getAllStudents(), (students) => draw(box, students, openStudent), 'Certifications');
+  await load(box, getAllStudents, (students) => draw(box, students, openStudent), 'Certifications');
 }
 
 function draw(box, students, openStudent) {
@@ -35,13 +35,6 @@ function draw(box, students, openStudent) {
   );
   const total = aggregateCertificates(holders).length;
 
-  function clearAll() {
-    Object.assign(state, { year: '', group: '', q: '' });
-    bar.sync();
-    writeState(state, DEFAULTS);
-    paint();
-  }
-
   function paint() {
     const q = state.q.toLowerCase();
     const pool = holders.filter((s) => matchesBatch(s.batch, state));
@@ -54,7 +47,7 @@ function draw(box, students, openStudent) {
     const stats = statsList([['Certificates earned', earned], ['Different certificates', certs.length], ['Students holding one', people.size]]);
     statsBox.replaceChildren(...(stats ? [stats] : []));
     if (!certs.length) {
-      listBox.replaceChildren(noMatch(clearAll));
+      listBox.replaceChildren(noMatch());
       return;
     }
     const list = el('ul', 'certs');

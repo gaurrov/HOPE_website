@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>HOPE | House of Programming Expertise</title>
-    <meta name="description" content="HOPE, the House of Programming Expertise, is the programming training house of St. Joseph's College of Engineering. Tracks in foundations, DSA, web development, competitive programming and placement prep." />
+    <meta name="description" content="HOPE, the House of Programming Expertise, is the programming training house of St. Joseph's College of Engineering. Browse the batches by year, the top students and the achievements." />
     <!--@include head-->
   </head>
   <body>
@@ -20,183 +20,56 @@
             <h1>House of Programming Expertise</h1>
           </div>
           <div class="hero__text">
-            <p class="lead">HOPE is the programming training house of St. Joseph's College of Engineering. Selected students train together in batches, with weekly sessions in the lab, and graduate ready for placements.</p>
+            <p class="lead">Selected students train together in batches, week after week in the lab, and graduate ready for placements.</p>
             <div class="hero__actions">
-              <a class="btn" href="/batches/">See the batches</a>
-              <a class="btn btn--ghost" href="/alumni/">Meet the alumni</a>
+              <a class="btn" href="/batches/">Explore batches</a>
+              <a class="btn btn--ghost" href="/achievements/">See achievements</a>
             </div>
           </div>
         </div>
         <div data-photo="hero" data-alt="Students working at laptops in a long, bright training hall" class="hero__photo"></div>
-        <!-- Written from the live records by src/main.js; stays hidden until there is data -->
+        <!-- Written from the live records by src/main.js; hidden when there is no data -->
         <p class="hero__fact is-pending"></p>
       </section>
 
-      <!-- ============ HOPE in numbers (live from the database) ============ -->
-      <section class="numbers band" id="numbers" aria-labelledby="numbers-title">
-        <div class="numbers__head">
-          <h2 id="numbers-title">HOPE in numbers</h2>
-          <p class="section-note">Taken from the batch records.</p>
-        </div>
-        <dl class="stats stats--home">
-          <div class="stat"><dt>Students trained</dt><dd data-num="students">-</dd></div>
-          <div class="stat"><dt>Placed or working</dt><dd data-num="placed">-</dd></div>
-          <div class="stat"><dt>Top package</dt><dd data-num="top_package" data-suffix=" LPA">-</dd></div>
-          <div class="stat"><dt>Average package</dt><dd data-num="avg_package" data-suffix=" LPA">-</dd></div>
-          <div class="stat"><dt>Companies hiring</dt><dd data-num="companies">-</dd></div>
-          <div class="stat"><dt>Projects built</dt><dd data-num="projects">-</dd></div>
-          <div class="stat"><dt>Events held</dt><dd data-num="events_held">-</dd></div>
-          <div class="stat"><dt>Certifications earned</dt><dd data-num="certifications">-</dd></div>
-        </dl>
-      </section>
-
-      <!-- ============ About ============ -->
+      <!-- ============ About HOPE ============ -->
       <section class="about" id="about" aria-labelledby="about-title">
         <div class="about__inner">
           <p class="eyebrow">About HOPE</p>
           <div class="about__body">
-            <h2 id="about-title">Learn to code the way engineers do. Every week, in the lab.</h2>
-            <p>Selected students train together in batches, with weekly sessions in the lab covering programming foundations, data structures and algorithms, web development, competitive programming and placement preparation.</p>
-            <p>The college selects each batch and assigns its mentors. Faculty from the department teach, and HOPE alumni return to run interview sessions.</p>
+            <h2 id="about-title">A place to learn programming the way engineers do it.</h2>
+            <p>HOPE, the House of Programming Expertise, is the programming training house of St. Joseph's College of Engineering. It gives students who want to program seriously a schedule, a lab and mentors to work with.</p>
+            <p>The college selects each batch and assigns its mentors, so there is nothing to apply for on this site. A batch meets for weekly sessions in the lab, builds projects in teams, and finishes with placement preparation.</p>
+            <p>The programme runs in six tracks: programming foundations, data structures and algorithms, web development, competitive programming, projects and hackathons, and placement preparation.</p>
+            <!-- Four live figures from get_hope_stats; removed when the records are empty -->
+            <dl class="stats stats--home about__stats" hidden>
+              <div class="stat"><dt>Students trained</dt><dd data-num="students">-</dd></div>
+              <div class="stat"><dt>Placed or working</dt><dd data-num="placed">-</dd></div>
+              <div class="stat"><dt>Top package</dt><dd data-num="top_package" data-suffix=" LPA">-</dd></div>
+              <div class="stat"><dt>Companies hiring</dt><dd data-num="companies">-</dd></div>
+            </dl>
+            <p class="about__more"><a href="/mentors/">Read about the mentors</a></p>
           </div>
         </div>
       </section>
 
-      <!-- ============ Tracks (numbered programme list) ============ -->
-      <section class="tracks" id="tracks" aria-labelledby="tracks-title">
-        <div class="tracks__inner">
-          <div class="tracks__intro">
-            <p class="eyebrow">The programme</p>
-            <h2 id="tracks-title">What you'll learn</h2>
-            <p class="section-note">Six tracks, taught in order across a batch. Each one ends with something you have built or solved yourself.</p>
-          </div>
-          <ol class="tracks__list">
-            <li class="track"><span class="track__no" aria-hidden="true">01</span><h3>Programming foundations</h3><p>C and Python, from your first printf to pointers, files and debugging.</p></li>
-            <li class="track"><span class="track__no" aria-hidden="true">02</span><h3>Data structures and algorithms</h3><p>Arrays to graphs, solved the way interviewers ask them.</p></li>
-            <li class="track"><span class="track__no" aria-hidden="true">03</span><h3>Web development</h3><p>HTML to full-stack apps that you deploy yourself.</p></li>
-            <li class="track"><span class="track__no" aria-hidden="true">04</span><h3>Competitive programming</h3><p>Weekly contests, editorials and a leaderboard that resets every semester.</p></li>
-            <li class="track"><span class="track__no" aria-hidden="true">05</span><h3>Projects and hackathons</h3><p>Build in teams, ship something real, and present it to a panel.</p></li>
-            <li class="track"><span class="track__no" aria-hidden="true">06</span><h3>Placement prep</h3><p>Mock interviews, aptitude practice and resume reviews before campus season.</p></li>
-          </ol>
+      <!-- ============ Current top students (batches in training) ============ -->
+      <section class="tops" id="top-students" aria-labelledby="tops-title">
+        <div class="tops__head">
+          <h2 id="tops-title">Current top students</h2>
+          <p class="section-note">Featured students first, then by contest rating.</p>
         </div>
+        <div class="tops__body"><p class="loading">Loading students</p></div>
       </section>
 
-      <!-- ============ Batches (two panels filled from the batches table) ============ -->
-      <section class="split band" id="batches" aria-labelledby="batches-title">
-        <p class="eyebrow">The batches</p>
-        <h2 id="batches-title">Chosen by the college, trained together.</h2>
-        <div class="split__grid">
-          <a class="split__panel" href="/batches/">
-            <div class="frame" data-photo="split-left" data-alt="" data-label="Batch photo"></div>
-            <div class="split__body">
-              <h3 class="split__name"></h3>
-              <p class="split__desc"></p>
-              <p class="split__meta"></p>
-              <p class="split__go">See the students</p>
-            </div>
-          </a>
-          <a class="split__panel" href="/batches/">
-            <div class="frame" data-photo="split-right" data-alt="" data-label="Batch photo"></div>
-            <div class="split__body">
-              <h3 class="split__name"></h3>
-              <p class="split__desc"></p>
-              <p class="split__meta"></p>
-              <p class="split__go">See the students</p>
-            </div>
-          </a>
+      <!-- ============ Current batches (years in training, both groups) ============ -->
+      <section class="cbatches" id="batches" aria-labelledby="cbatches-title">
+        <div class="cbatches__head">
+          <h2 id="cbatches-title">Current batches</h2>
+          <p class="section-note">Each passing-out year has two groups, trained side by side.</p>
         </div>
-      </section>
-
-      <!-- ============ Top placements (students marked by admins) ============ -->
-      <section class="placements" id="placements" aria-labelledby="placements-title">
-        <p class="eyebrow">Outcomes</p>
-        <h2 id="placements-title">Top placements</h2>
-        <p class="section-note">HOPE students who landed the biggest offers.</p>
-        <ul class="placements__wall"></ul>
-      </section>
-
-      <!-- ============ Events (data from Supabase) ============ -->
-      <section class="events" id="events" aria-labelledby="events-title">
-        <div class="events__head">
-          <h2 id="events-title">Events</h2>
-          <div class="events__tabs" role="tablist" aria-label="Event lists">
-            <button class="events__tab" role="tab" id="tab-upcoming" aria-controls="deck" aria-selected="true" data-list="upcoming" type="button">Coming up <span class="events__count"></span></button>
-            <button class="events__tab" role="tab" id="tab-past" aria-controls="deck" aria-selected="false" data-list="past" type="button">Past <span class="events__count"></span></button>
-          </div>
-        </div>
-        <p class="events__next" aria-live="off" hidden></p>
-        <div class="deck" id="deck" role="tabpanel" aria-labelledby="tab-upcoming" tabindex="0">
-          <ul class="deck__track"></ul>
-        </div>
-        <div class="deck__controls">
-          <button class="icon-btn deck__prev" type="button" aria-label="Previous events">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <button class="icon-btn deck__next" type="button" aria-label="Next events">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-        </div>
-      </section>
-
-      <!-- ============ Mentors (cards rendered from Supabase; managed in the admin area) ============ -->
-      <section class="mentors" id="mentors" aria-labelledby="mentors-title">
-        <p class="eyebrow">People</p>
-        <h2 id="mentors-title">Meet the mentors</h2>
-        <p class="section-note">Mentors are assigned by the college for each batch.</p>
-        <ul class="mentors__grid"></ul>
-      </section>
-
-      <!-- ============ HOPE team (admins who chose to appear) ============ -->
-      <section class="team" id="team" aria-labelledby="team-title">
-        <h2 id="team-title">The HOPE team</h2>
-        <p class="section-note">The coordinators who run HOPE and keep this site up to date.</p>
-        <ul class="team__grid"></ul>
-      </section>
-
-      <!-- Company strip: built from where students and alumni are placed or working; hidden until there is data -->
-      <section class="alumni" aria-labelledby="alumni-title" hidden>
-        <h2 id="alumni-title">Where HOPE students work now</h2>
-        <ul class="marquee__list"></ul>
-        <div class="alumni__links">
-          <a class="btn btn--ghost" href="/companies/">See them on the globe</a>
-          <a class="btn btn--ghost" href="/alumni/">Meet the alumni</a>
-        </div>
-      </section>
-
-      <!-- ============ FAQ ============ -->
-      <section class="faq" id="faq" aria-labelledby="faq-title">
-        <div class="faq__inner">
-        <div class="faq__intro">
-          <p class="eyebrow">Good to know</p>
-          <h2 id="faq-title">Questions</h2>
-        </div>
-        <div class="faq__list">
-          <details class="faq__item">
-            <summary>What is HOPE?</summary>
-            <p>HOPE, the House of Programming Expertise, is the programming training house of St. Joseph's College of Engineering. Selected students train together in batches, with weekly sessions in the lab covering programming foundations, data structures and algorithms, web development, competitive programming and placement preparation.</p>
-          </details>
-          <details class="faq__item">
-            <summary>How are students selected for a batch?</summary>
-            <p>The college selects each batch. There is no application on this website: each batch is chosen through the college selection process, and the coordinators announce new batches in class.</p>
-          </details>
-          <details class="faq__item">
-            <summary>Who teaches the sessions?</summary>
-            <p>Mentors assigned by the college: faculty from the department, joined by HOPE alumni who come back to run system design and interview sessions. You can meet them in the Mentors section above.</p>
-          </details>
-          <details class="faq__item">
-            <summary>How does HOPE help with placements?</summary>
-            <p>Every batch ends with placement preparation: mock interviews with alumni, aptitude practice and resume reviews. Each batch page lists its students' projects and certifications, and the Top placements wall shows where HOPE students have been hired.</p>
-          </details>
-          <details class="faq__item">
-            <summary>Where can I see each batch's students and projects?</summary>
-            <p>On the Batches page. Pick a batch to search the students, see the projects they built and the placement board. Alumni have their own page.</p>
-          </details>
-          <details class="faq__item">
-            <summary>How do I contact the coordinators?</summary>
-            <p>Email %CONTACT_EMAIL%. The coordinators reply within a few working days.</p>
-          </details>
-        </div>
-        </div>
+        <div class="cbatches__body"><p class="loading">Loading batches</p></div>
+        <p class="cbatches__all"><a href="/batches/">See all batches</a></p>
       </section>
     </main>
 

@@ -8,9 +8,6 @@
   min-height: 70svh;
   padding: var(--s-8) var(--gutter) var(--s-9);
 }
-.is-pending {
-  visibility: hidden;
-}
 .page__eyebrow {
   display: flex;
   align-items: center;
@@ -485,6 +482,9 @@
   font-weight: 600;
 }
 .board {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   border-top: 1px solid var(--rule);
 }
 .board__row {
@@ -1051,11 +1051,6 @@ a.gswitch__item:hover {
 }
 
 /* ---------- Loading, year page hierarchy (round 2) ---------- */
-.loading {
-  margin: 0;
-  padding: var(--s-5) 0;
-  color: var(--ink-3);
-}
 main.page--year {
   min-height: 0;
 }

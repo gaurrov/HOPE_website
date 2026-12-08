@@ -1,13 +1,23 @@
 // Pieces shared by the four category pages.
-import { el } from '../render.js';
+import { el, slowState } from '../render.js';
 import { settle } from '../data.js';
 
-// Waits for a request, then calls draw(rows). A slow answer shows a written note and draws when it arrives.
-export async function load(box, request, draw, what = 'Results') {
-  const { value, timedOut } = await settle(request, 10000);
+// Waits for a request (pass a function so Retry can ask again), then calls draw(rows).
+// After 4 seconds a written note with a Retry button appears; the answer still draws when it arrives.
+const attempts = new WeakMap();
+export async function load(box, makeRequest, draw, what = 'Results') {
+  const mine = (attempts.get(box) || 0) + 1;
+  attempts.set(box, mine);
+  const current = () => attempts.get(box) === mine;
+  const request = typeof makeRequest === 'function' ? makeRequest() : makeRequest;
+  box.replaceChildren(el('p', 'loading', `Loading ${what.toLowerCase()}`));
+  const { value, timedOut } = await settle(request, 4000);
+  if (!current()) return;
   if (!timedOut) return draw(value);
-  box.replaceChildren(el('p', 'empty', `${what} are taking longer than usual to load. They will appear here as soon as they arrive.`));
-  return request.then((late) => late && draw(late));
+  box.replaceChildren(
+    slowState(`${what} are taking longer than usual to load. They will appear here as soon as they arrive.`, typeof makeRequest === 'function' ? () => load(box, makeRequest, draw, what) : undefined),
+  );
+  return request.then((late) => current() && late && draw(late));
 }
 
 export function section(title, id) {

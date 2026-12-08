@@ -2,7 +2,7 @@
 import { initInner, CHEVRON } from './inner.js';
 import '../styles/achievements.css';
 import { getStats, getFeaturedAchievements, settle, formatDate } from '../lib/data.js';
-import { el } from '../lib/render.js';
+import { el, slowState } from '../lib/render.js';
 import { CATEGORIES } from '../lib/achievements.js';
 
 const list = document.querySelector('.acat');
@@ -53,14 +53,24 @@ function drawFeatured(rows) {
   box.hidden = false;
 }
 
+let attempt = 0;
 async function start() {
+  const mine = ++attempt;
   const request = getStats();
   const featuredRequest = getFeaturedAchievements(4);
-  const { value, timedOut } = await settle(request, 8000);
+  const { value, timedOut } = await settle(request, 4000);
+  if (mine !== attempt) return;
   if (timedOut) {
-    list.replaceChildren(el('li', '', 'Results are taking longer than usual to load. They will appear here as soon as they arrive.'));
+    const li = el('li');
+    li.append(
+      slowState('Results are taking longer than usual to load. They will appear here as soon as they arrive.', () => {
+        list.replaceChildren(el('li', 'loading', 'Loading results'));
+        start();
+      }),
+    );
+    list.replaceChildren(li);
     list.removeAttribute('aria-busy');
-    request.then((late) => late && draw(late));
+    request.then((late) => mine === attempt && late && draw(late));
   } else draw(value);
   const { value: featured } = await settle(featuredRequest, 8000);
   if (featured) drawFeatured(featured);

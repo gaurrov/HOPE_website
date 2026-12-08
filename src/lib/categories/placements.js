@@ -5,11 +5,11 @@ import { packageBoard } from '../people.js';
 import { filterBar, readState, writeState, yearOptions, GROUP_OPTIONS, matchesBatch, noMatch } from '../achievements.js';
 import { load, section, statsList } from './common.js';
 
-const SORTS = [['package', 'Package, high to low'], ['name', 'Name, A to Z'], ['year', 'Year, newest first']];
+const SORTS = [['package', 'Highest package'], ['name', 'Name, A to Z'], ['year', 'Year, newest first']];
 const DEFAULTS = { year: '', group: '', company: '', q: '', sort: 'package' };
 
 export async function render(box, { openStudent }) {
-  await load(box, getPlacements(), (rows) => draw(box, rows, openStudent), 'Placements');
+  await load(box, getPlacements, (rows) => draw(box, rows, openStudent), 'Placements');
 }
 
 function draw(box, all, openStudent) {
@@ -48,13 +48,6 @@ function draw(box, all, openStudent) {
     () => paint(),
   );
 
-  function clearAll() {
-    Object.assign(state, { year: '', group: '', company: '', q: '' });
-    bar.sync();
-    writeState(state, DEFAULTS);
-    paint();
-  }
-
   function paint() {
     const q = state.q.toLowerCase();
     const base = all.filter((s) => matchesBatch(s.batch, state) && (!q || s.full_name.toLowerCase().includes(q) || s.company.toLowerCase().includes(q)));
@@ -71,7 +64,7 @@ function draw(box, all, openStudent) {
     statsBox.replaceChildren(...(stats ? [stats] : []));
 
     if (!rows.length) {
-      const none = noMatch(clearAll);
+      const none = noMatch();
       topSec.hidden = true;
       coSec.hidden = true;
       allBox.replaceChildren(none);

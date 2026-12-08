@@ -1,7 +1,7 @@
 // /batches/: every published passing-out year with its two groups, grouped into "In training" and "Passed out".
 import { initInner, batchCard, CHEVRON } from './inner.js';
 import { getBatches, yearsFrom, getBatchStats, settle, TRACKS, batchHref, isInTraining, formatDate } from '../lib/data.js';
-import { emptyState, el } from '../lib/render.js';
+import { emptyState, el, slowState } from '../lib/render.js';
 
 const box = document.querySelector('.years');
 const notice = document.querySelector('.notice');
@@ -83,14 +83,20 @@ function draw(batches, stats) {
   }
 }
 
+let attempt = 0;
 async function start() {
+  const mine = ++attempt;
   const request = getBatches();
   const statsRequest = getBatchStats();
-  const { value: batches, timedOut } = await settle(request);
+  const { value: batches, timedOut } = await settle(request, 4000);
+  if (mine !== attempt) return;
   if (timedOut) {
-    box.replaceChildren(emptyState('Batches are taking longer than usual to load. They will appear here as soon as they arrive.'));
+    box.replaceChildren(slowState('Batches are taking longer than usual to load. They will appear here as soon as they arrive.', () => {
+      box.replaceChildren(el('p', 'loading', 'Loading batches'));
+      start();
+    }));
     box.removeAttribute('aria-busy');
-    request.then(async (late) => late.length && draw(late, await statsRequest));
+    request.then(async (late) => mine === attempt && late.length && draw(late, await statsRequest));
     return;
   }
   if (legacyRedirect(batches)) return;
