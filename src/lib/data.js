@@ -2,16 +2,24 @@
 import { supabase } from './supabase.js';
 
 // Never throws: a network failure or a denied read answers with `fallback`, so no caller sees an unhandled rejection
+// `failures` counts reads that errored, so a page can tell "could not be loaded" from "slow" or "empty"
+let failures = 0;
+export const failureCount = () => failures;
 async function run(query, fallback = []) {
-  if (!supabase || !query) return fallback;
+  if (!supabase || !query) {
+    failures++;
+    return fallback;
+  }
   try {
     const { data, error } = await query;
     if (error) {
+      failures++;
       console.warn('Read failed:', error.message || error);
       return fallback;
     }
     return data ?? fallback;
   } catch (error) {
+    failures++;
     console.warn('Read failed:', error?.message || error);
     return fallback;
   }
@@ -84,23 +92,33 @@ export async function settle(promise, ms = 8000) {
 // Only rows flagged is_sample get one, so a real record never shows a stock image.
 // Within one list no photo is used twice: a row takes its preferred picture (so a person keeps the
 // same face where possible) or the next free one, and once the pool is used up the rest show initials.
+// The student portraits are split by who is in them, and a sample student is only given a portrait
+// that plausibly fits the first name; a name that matches no pool shows the designed initials tile.
+const FEMALE_NAMES = new Set(
+  'aadhya abinaya aishwarya ananya anitha bhavana charumathi deepika divya diya fathima gayathri harini janani kavya keerthana lavanya meera monisha nandhini nithya nivetha pooja priya sandhya shruti sneha swetha uma yamini zara'.split(' '),
+);
+const studentPool = (n) => n.map((x) => `student-${String(x).padStart(2, '0')}`);
 const POOLS = {
-  student: [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `student-${String(n).padStart(2, '0')}`),
+  studentF: studentPool([1, 3, 6, 9, 11]),
+  studentM: studentPool([5, 7, 8, 10, 12]),
   mentor: ['mentor-01', 'mentor-02', 'mentor-03'],
   event: ['gallery-02', 'gallery-07', 'gallery-12', 'gallery-11', 'gallery-10', 'gallery-04', 'event-01'],
   project: ['project-02', 'project-04', 'gallery-06', 'gallery-08', 'gallery-01'],
 };
 const hash = (text) => [...String(text)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 0);
+const studentKind = (r) => (FEMALE_NAMES.has(String(r.full_name || '').trim().split(/\s+/)[0].toLowerCase()) ? 'studentF' : 'studentM');
 
 function withStandIns(rows, field, kind) {
-  const pool = POOLS[kind];
-  const taken = new Set();
+  const taken = { studentF: new Set(), studentM: new Set(), [kind]: new Set() };
   const given = new Map();
   rows.forEach((r, i) => {
-    if (!r.is_sample || r[field] || taken.size >= pool.length) return;
+    if (!r.is_sample || r[field]) return;
+    const k = kind === 'student' ? studentKind(r) : kind;
+    const pool = POOLS[k];
+    if (taken[k].size >= pool.length) return;
     let at = hash(r.id ?? i) % pool.length;
-    while (taken.has(at)) at = (at + 1) % pool.length;
-    taken.add(at);
+    while (taken[k].has(at)) at = (at + 1) % pool.length;
+    taken[k].add(at);
     given.set(r, `/photos/${pool[at]}.jpg`);
   });
   return rows.map((r) => (given.has(r) ? { ...r, [field]: given.get(r) } : r));

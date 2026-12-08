@@ -51,7 +51,7 @@ function renderStats(rows) {
 function draw(all) {
   if (!all.length) {
     statsBox.hidden = true;
-    box.replaceChildren(emptyState('Alumni will be listed here as batches graduate.'));
+    box.replaceChildren(emptyState('No alumni have been listed yet.'));
     return;
   }
   const companies = [...new Set(all.filter((a) => a.company?.trim()).map((a) => a.company.trim()))].sort((a, b) => a.localeCompare(b));
@@ -77,10 +77,12 @@ function draw(all) {
   // Long lists are shown 12 at a time; a filter change starts again from the first 12
   const PAGE = 12;
   let limit = PAGE;
-  const more = el('p', 'pb__more');
+  const more = el('div', 'pb__more');
   const moreBtn = el('button', 'btn btn--ghost');
   moreBtn.type = 'button';
-  more.append(moreBtn);
+  const moreNote = el('p', 'pb__shown');
+  moreNote.setAttribute('role', 'status');
+  more.append(moreBtn, moreNote);
   moreBtn.addEventListener('click', () => {
     limit += PAGE;
     paint(false);
@@ -144,8 +146,10 @@ function draw(all) {
     renderStats(rows);
     viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent.toLowerCase() === state.view)));
     list.show(rows.slice(0, limit), state.view, noMatch('No alumni match those filters. Use Clear filters above to see everyone again.'), animate);
-    more.hidden = rows.length <= limit;
-    moreBtn.textContent = `Show ${Math.min(PAGE, rows.length - limit)} more (${rows.length - limit} not shown)`;
+    more.hidden = rows.length <= PAGE;
+    moreBtn.hidden = rows.length <= limit;
+    moreBtn.textContent = `Show ${Math.min(PAGE, rows.length - limit)} more`;
+    moreNote.textContent = rows.length <= limit ? `Showing all ${rows.length}` : `Showing ${limit} of ${rows.length}`;
   }
 
   paint(false);
@@ -156,4 +160,4 @@ function draw(all) {
 }
 
 initInner();
-load(box, getAlumni, draw, 'Alumni');
+load(box, getAlumni, draw, 'Alumni', { kind: 'cards', count: 8 });

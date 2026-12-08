@@ -53,7 +53,7 @@ function highlight(s) {
 
 function drawTops(box, students) {
   if (!students.length) {
-    box.replaceChildren(emptyState('Top students from the batches in training will be listed here.'));
+    box.replaceChildren(emptyState('No students from the batches in training have been listed yet.'));
     return;
   }
   const list = el('ul', 'tops__list');
@@ -79,7 +79,7 @@ function drawTops(box, students) {
 function drawBatches(box, [batches, stats]) {
   const years = yearsFrom(batches).filter((y) => isInTraining(y.year));
   if (!years.length) {
-    box.replaceChildren(emptyState('Batches in training will appear here once they are added.'));
+    box.replaceChildren(emptyState('No batches in training have been listed yet.'));
     return;
   }
   const haveStats = Object.keys(stats).length > 0; // a failed count read must not read as "no students"
@@ -102,7 +102,7 @@ function drawBatches(box, [batches, stats]) {
       a.href = batchHref(b);
       const n = stats[b.id]?.students || 0;
       row.append(a);
-      if (haveStats) row.append(el('span', 'cbatch__count', n ? plural(n, 'student', 'students') : 'Students will be listed soon'));
+      if (haveStats) row.append(el('span', 'cbatch__count', n ? plural(n, 'student', 'students') : 'No students listed yet'));
       rows.append(row);
     });
     const open = el('a', 'cbatch__open', `Open ${year}`);
@@ -138,8 +138,8 @@ function boot() {
   });
   // Figures fill in when they arrive; with no records they are removed rather than shown as dashes
   getStats().then(renderNumbers);
-  load($('.tops__body'), getTopStudents, (rows) => drawTops($('.tops__body'), rows), 'Students');
-  load($('.cbatches__body'), () => Promise.all([getBatches(), getBatchStats()]), (data) => drawBatches($('.cbatches__body'), data), 'Batches');
+  load($('.tops__body'), getTopStudents, (rows) => drawTops($('.tops__body'), rows), 'Students', { kind: 'tiles', count: 6 });
+  load($('.cbatches__body'), () => Promise.all([getBatches(), getBatchStats()]), (data) => drawBatches($('.cbatches__body'), data), 'Batches', { kind: 'rows', count: 2 });
 }
 
 if (!MOVED[hash]) boot();

@@ -302,6 +302,123 @@ dialog.event-panel::backdrop {
   margin: 0;
 }
 
+/* Skeletons: static blocks that hold roughly the final height while data loads (no shimmer in any mode) */
+.skel__list {
+  display: grid;
+}
+.skel__item span {
+  display: block;
+  background: var(--rule);
+  border-radius: var(--radius);
+}
+.skel__title {
+  width: 42%;
+  height: 1.5rem;
+}
+.skel__line {
+  width: 78%;
+  height: 1rem;
+}
+.skel__line--short {
+  width: 52%;
+}
+.skel__list--rows {
+  border-top: 1px solid var(--rule-strong);
+}
+.skel__list--rows .skel__item {
+  display: grid;
+  align-content: center;
+  gap: var(--s-3);
+  min-height: 7.5rem;
+  padding: var(--s-4) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.skel__list--tiles {
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--rule-strong);
+}
+.skel__list--tiles .skel__item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  min-height: 72px;
+  padding: var(--s-3) var(--s-2);
+  border-bottom: 1px solid var(--rule);
+}
+.skel__list--tiles .skel__photo {
+  grid-row: span 3;
+  width: 56px;
+  height: 56px;
+}
+.skel__list--cards {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--s-6) var(--s-5);
+}
+.skel__list--cards .skel__item {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+}
+.skel__list--cards .skel__photo {
+  aspect-ratio: 4 / 5;
+}
+.skel__list--cards .skel__title {
+  width: 70%;
+  height: 1.25rem;
+}
+.skel__list--deck {
+  grid-auto-flow: column;
+  grid-auto-columns: 86%;
+  gap: var(--s-5);
+  overflow: hidden;
+}
+.skel__list--deck .skel__item {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+}
+.skel__list--deck .skel__date {
+  width: 5rem;
+  height: 2.5rem;
+}
+.skel__list--deck .skel__photo {
+  aspect-ratio: 5 / 2;
+}
+@media (min-width: 600px) {
+  .skel__list--tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--s-6);
+  }
+  .skel__list--tiles .skel__item {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    padding: var(--s-4) 0 var(--s-5);
+  }
+  .skel__list--tiles .skel__photo {
+    grid-row: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .skel__list--deck {
+    grid-auto-columns: calc((100% - var(--s-5)) / 2);
+  }
+}
+@media (min-width: 960px) {
+  .skel__list--deck {
+    grid-auto-columns: calc((100% - 2 * var(--s-5)) / 3);
+  }
+}
+@media (min-width: 1024px) {
+  .skel__list--tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.skel-row {
+  list-style: none;
+}
+
 /* Areas that fill in after data arrives */
 .is-pending {
   visibility: hidden;

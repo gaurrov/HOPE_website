@@ -138,7 +138,7 @@ const FILTERS = [
   { id: 'top', label: 'Top placements', test: (s) => s.is_featured },
 ];
 
-export function peopleBrowser(root, { showBatch = false, emptyText = 'No students to show yet.' } = {}) {
+export function peopleBrowser(root, { showBatch = false, emptyText = 'No students have been listed yet.' } = {}) {
   let students = [];
   let projects = [];
   const state = { q: '', filter: 'all', sort: 'name', view: 'grid' };
@@ -280,9 +280,9 @@ export function peopleResults(root, { showBatch = true } = {}) {
 }
 
 // ---------- Projects ----------
-export function projectCards(box, projects, onMember) {
+export function projectCards(box, projects, onMember, who = 'this batch') {
   if (!projects.length) {
-    box.replaceChildren(emptyState('Projects from this batch will be shown here.'));
+    box.replaceChildren(emptyState(`No projects recorded for ${who} yet.`));
     return;
   }
   box.replaceChildren(
@@ -346,10 +346,10 @@ export function packageBoard(rows, onOpen) {
 }
 
 // ---------- Placements board ----------
-export function placementsBoard(box, students, onOpen) {
+export function placementsBoard(box, students, onOpen, who = 'this batch') {
   const placed = students.filter((s) => s.company).sort((a, b) => (b.package_lpa ?? -1) - (a.package_lpa ?? -1));
   if (!placed.length) {
-    box.replaceChildren(emptyState('Placements from this batch will be shown here as offers come in.'));
+    box.replaceChildren(emptyState(`No placements recorded for ${who} yet.`));
     return;
   }
   // Companies with how many from this batch joined each

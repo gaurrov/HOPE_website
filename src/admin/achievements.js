@@ -138,14 +138,21 @@ export async function achievementsView(panel) {
           if (error) throw new Error(errorMessage(error));
           id = data.id;
         }
-        // Replace the team
-        const del = await supabase.from('achievement_members').delete().eq('achievement_id', id);
-        if (del.error) throw new Error(errorMessage(del.error));
+        // Upsert the new team first, then delete only the members that were removed: a failed write
+        // can leave the old team as it was, but never wipes it
         if (members.length) {
-          const ins = await supabase
+          const up = await supabase
             .from('achievement_members')
-            .insert(members.map((sid) => ({ achievement_id: id, student_id: sid, role: sid === v.lead ? LEAD : keptRole.get(sid) || null })));
-          if (ins.error) throw new Error(errorMessage(ins.error));
+            .upsert(
+              members.map((sid) => ({ achievement_id: id, student_id: sid, role: sid === v.lead ? LEAD : keptRole.get(sid) || null })),
+              { onConflict: 'achievement_id,student_id' },
+            );
+          if (up.error) throw new Error(errorMessage(up.error));
+        }
+        const removed = (row?.members || []).map((m) => m.student_id).filter((sid) => !members.includes(sid));
+        if (removed.length) {
+          const del = await supabase.from('achievement_members').delete().eq('achievement_id', id).in('student_id', removed);
+          if (del.error) throw new Error(errorMessage(del.error));
         }
       },
     });

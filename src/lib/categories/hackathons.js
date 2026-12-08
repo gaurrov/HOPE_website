@@ -9,12 +9,12 @@ const RESULTS = [['', 'All results'], ['podium', 'Podium'], ['winners', 'Winners
 const DEFAULTS = { year: '', group: '', result: '', q: '', sort: 'newest' };
 
 export async function render(box, { openStudent }) {
-  await load(box, () => getAchievements({ category: 'hackathon' }), (rows) => draw(box, rows, openStudent), 'Hackathons');
+  await load(box, () => getAchievements({ category: 'hackathon' }), (rows) => draw(box, rows, openStudent), 'Hackathons', { kind: 'rows', count: 4 });
 }
 
 function draw(box, all, openStudent) {
   if (!all.length) {
-    box.replaceChildren(emptyState('Hackathon results will be listed here once they are added.'));
+    box.replaceChildren(emptyState('No hackathon results have been recorded yet.'));
     return;
   }
   const state = readState(Object.keys(DEFAULTS), DEFAULTS, { sort: SORTS.map(([v]) => v), result: ['podium', 'winners'], group: ['elite', 'batch-2'] });

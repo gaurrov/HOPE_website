@@ -3,9 +3,9 @@
 import { initInner } from './inner.js';
 import {
   getBatches, yearsFrom, getBatchStats, getStudents, getProjects, getAchievements,
-  TRACKS, trackLabel, statusLabel, batchHref, formatDate, settle, resetData,
+  TRACKS, trackLabel, statusLabel, batchHref, formatDate, settle, resetData, failureCount,
 } from '../lib/data.js';
-import { el } from '../lib/render.js';
+import { el, skeleton } from '../lib/render.js';
 import { peopleBrowser, projectCards, placementsBoard } from '../lib/people.js';
 import { achievementList } from '../lib/achievements.js';
 import { markNavCurrent } from '../modules/chrome.js';
@@ -139,7 +139,7 @@ function showYear(year, years, batches, { standalone = false } = {}) {
         sumBlocks.push(block);
         getBatchStats().then((all) => {
           const s = all[b.id];
-          meta.textContent = s?.students ? `${s.students} ${s.students === 1 ? 'student' : 'students'}${s.placed ? `, ${s.placed} placed or working` : ''}` : 'Students will be listed soon.';
+          meta.textContent = s?.students ? `${s.students} ${s.students === 1 ? 'student' : 'students'}${s.placed ? `, ${s.placed} placed or working` : ''}` : 'No students listed yet';
           stats[k] = s;
         });
       } else {
@@ -222,15 +222,19 @@ function showYear(year, years, batches, { standalone = false } = {}) {
     bodyStats.hidden = false;
     tabsWrap.hidden = false;
     document.querySelectorAll('[data-stat]').forEach((dd) => (dd.textContent = '...'));
-    text.textContent = 'Loading students';
+    text.replaceChildren(skeleton('students', 'rows', 4));
     text.hidden = false;
     tabsWrap.hidden = true;
+    const failedBefore = failureCount();
     const request = loadGroup(batch);
     const { value, timedOut } = await settle(request, 5000);
     if (mine !== token) return;
-    if (timedOut) {
+    const failed = failureCount() > failedBefore && (timedOut || !value.students.length);
+    if (timedOut || failed) {
       bodyStats.hidden = true;
-      text.textContent = 'This group is taking longer than usual to load. It will appear here as soon as it arrives. ';
+      text.textContent = failed
+        ? 'This group could not be loaded. Check your connection and try again. '
+        : 'This group is taking longer than usual to load. It will appear here as soon as it arrives. ';
       const retry = el('button', 'btn btn--sm btn--ghost', 'Retry');
       retry.type = 'button';
       retry.addEventListener('click', () => {
@@ -239,7 +243,7 @@ function showYear(year, years, batches, { standalone = false } = {}) {
         render();
       });
       text.append(retry);
-      request.then(() => mine === token && render());
+      if (!failed) request.then(() => mine === token && render());
       return;
     }
     text.hidden = true;
@@ -255,7 +259,7 @@ function showYear(year, years, batches, { standalone = false } = {}) {
     // A group with no students has nothing to browse: one sentence and no tabs
     if (!students.length) {
       bodyStats.hidden = true;
-      text.textContent = 'Students for this group will be listed here soon.';
+      text.textContent = `No students have been listed for ${label} yet.`;
       text.hidden = false;
       tabsWrap.hidden = true;
       return;
@@ -265,9 +269,10 @@ function showYear(year, years, batches, { standalone = false } = {}) {
       const s = students.find((x) => x.id === id);
       if (s) browser.open(s);
     };
-    projectCards(panels.projects, projects, openById);
-    placementsBoard(panels.placements, students, (s) => browser.open(s));
-    achievementList(panels.achievements, achievements, openById);
+    const who = standalone ? batch.name : `${TRACKS[current]} ${year}`;
+    projectCards(panels.projects, projects, openById, who);
+    placementsBoard(panels.placements, students, (s) => browser.open(s), who);
+    achievementList(panels.achievements, achievements, openById, `No contest or hackathon results recorded for ${who} yet.`);
     browser.set(students, projects);
     const tab = currentTab;
     showTab(TAB_NAMES.includes(tab) ? tab : 'students');
@@ -291,18 +296,26 @@ function showYear(year, years, batches, { standalone = false } = {}) {
 }
 
 async function start() {
+  $('.loading').replaceChildren(skeleton('batch', 'rows', 3));
+  const failedBefore = failureCount();
   const request = getBatches();
   const { value, timedOut } = await settle(request, 4000);
   const batches = value || [];
+  const failed = failureCount() > failedBefore;
   const years = yearsFrom(batches);
   document.querySelectorAll('.is-pending').forEach((n) => n.classList.remove('is-pending'));
   $('.loading').hidden = true;
   if (!batches.length) {
     const asked = /^\d{4}$/.test(wanted);
-    notFound(timedOut ? 'Batch details are taking longer than usual to load. They will appear here as soon as they arrive.' : 'Batch details could not be loaded. Check your connection and try again.', [], true);
+    notFound(timedOut && !failed ? 'Batch details are taking longer than usual to load. They will appear here as soon as they arrive.' : 'Batch details could not be loaded. Check your connection and try again.', [], true);
     title.textContent = asked ? `${wanted} batch` : 'Batch';
     document.title = `${asked ? `${wanted} batch` : 'Batch'} | HOPE`;
-    if (timedOut) request.then((late) => late.length && location.reload());
+    if (timedOut && !failed) {
+      request.then((late) => {
+        if (late.length) location.reload();
+        else if (failureCount() > failedBefore) $('.notfound__text').textContent = 'Batch details could not be loaded. Check your connection and try again.';
+      });
+    }
     return;
   }
 

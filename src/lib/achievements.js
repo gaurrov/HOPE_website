@@ -3,7 +3,7 @@ import { el, safeUrl, emptyState } from './render.js';
 import { formatDate, groupLabel, TRACKS } from './data.js';
 
 // Ruled list of results. `openStudent(id)` opens a member's profile when the student is known.
-export function achievementList(box, rows, openStudent, emptyText = 'Results for this group will be shown here.') {
+export function achievementList(box, rows, openStudent, emptyText = 'No achievements recorded yet.') {
   if (!rows.length) {
     box.replaceChildren(emptyState(emptyText));
     return;

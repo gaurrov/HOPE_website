@@ -8,13 +8,13 @@ const SORTS = [['holders', 'Most holders'], ['name', 'Name, A to Z']];
 const DEFAULTS = { year: '', group: '', q: '', sort: 'holders' };
 
 export async function render(box, { openStudent }) {
-  await load(box, getAllStudents, (students) => draw(box, students, openStudent), 'Certifications');
+  await load(box, getAllStudents, (students) => draw(box, students, openStudent), 'Certifications', { kind: 'rows', count: 4 });
 }
 
 function draw(box, students, openStudent) {
   const holders = students.filter((s) => s.certifications?.length);
   if (!holders.length) {
-    box.replaceChildren(emptyState('Certifications will be listed here as students add them.'));
+    box.replaceChildren(emptyState('No certifications have been recorded yet.'));
     return;
   }
   const state = readState(Object.keys(DEFAULTS), DEFAULTS, { sort: SORTS.map(([v]) => v), group: ['elite', 'batch-2'] });

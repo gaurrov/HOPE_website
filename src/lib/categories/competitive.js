@@ -11,13 +11,13 @@ const TOP = 10;
 
 export async function render(box, { openStudent }) {
   const both = () => Promise.all([getAchievements({ category: 'competitive-programming' }), getAllStudents()]);
-  await load(box, both, ([results, students]) => draw(box, results, students, openStudent));
+  await load(box, both, ([results, students]) => draw(box, results, students, openStudent), 'Results', { kind: 'rows', count: 5 });
 }
 
 function draw(box, results, students, openStudent) {
   const rated = students.filter((s) => Object.values(PLATFORMS).some(([, col]) => s[col] != null));
   if (!results.length && !rated.length) {
-    box.replaceChildren(emptyState('Contest results and ratings will appear here once they are added.'));
+    box.replaceChildren(emptyState('No contest results or ratings have been recorded yet.'));
     return;
   }
   const state = readState(Object.keys(DEFAULTS), DEFAULTS, { sort: SORTS.map(([v]) => v), platform: Object.keys(PLATFORMS), group: ['elite', 'batch-2'] });
@@ -53,7 +53,7 @@ function draw(box, results, students, openStudent) {
     if (q) rows = rows.filter((r) => [r.title, r.organiser, r.result, r.team_name, ...memberStudents(r).map((m) => m.full_name)].some((v) => (v || '').toLowerCase().includes(q)));
     rows = [...rows].sort(state.sort === 'best' ? byBestPlace : byNewest);
     bar.setCount(rows.length, results.length);
-    if (!results.length) resultsBox.replaceChildren(emptyState('Contest results will be listed here once they are added.'));
+    if (!results.length) resultsBox.replaceChildren(emptyState('No contest results have been recorded yet.'));
     else if (!rows.length) resultsBox.replaceChildren(noMatch());
     else achievementList(resultsBox, rows, openStudent);
 

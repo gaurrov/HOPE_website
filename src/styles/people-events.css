@@ -159,19 +159,41 @@ main.page.page--people {
   padding-bottom: var(--s-3);
 }
 .deck__track {
-  display: flex;
-  gap: var(--s-5);
+  /* Four rows (date, title, details, poster) shared by every card, so posters line up however the titles wrap */
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 86%;
+  grid-template-rows: auto auto 1fr auto;
+  column-gap: var(--s-5);
+}
+@media (min-width: 600px) {
+  .deck__track {
+    grid-auto-columns: calc((100% - var(--s-5)) / 2);
+  }
+}
+@media (min-width: 960px) {
+  .deck__track {
+    grid-auto-columns: calc((100% - 2 * var(--s-5)) / 3);
+  }
 }
 .deck__item {
-  flex: 0 0 min(300px, 78vw);
+  display: grid;
+  grid-row: 1 / span 4;
+  grid-template-rows: subgrid;
   scroll-snap-align: start;
+  min-width: 0;
 }
 .deck__item--empty {
-  flex: 1 1 auto;
+  display: block;
+  grid-row: 1;
+  grid-column: 1 / -1;
 }
 .deck__card {
   display: grid;
-  gap: var(--s-2);
+  grid-row: 1 / span 4;
+  grid-template-rows: subgrid;
+  row-gap: var(--s-2);
+  min-width: 0;
   width: 100%;
   padding: 0;
   border: 0;

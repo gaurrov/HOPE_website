@@ -442,6 +442,16 @@ html.lite .psw__btn {
 
 /* Alumni: "Show more" under a long list */
 .pb__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
   margin-top: var(--s-6);
-  text-align: center;
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--rule);
+}
+.pb__shown {
+  margin: 0;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
 }

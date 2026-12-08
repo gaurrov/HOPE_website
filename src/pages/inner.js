@@ -53,7 +53,7 @@ export function batchCard(batch, stats = { students: 0, placed: 0 }) {
     'bcard__meta',
     stats?.students
       ? `${stats.students} ${stats.students === 1 ? 'student' : 'students'}${stats.placed ? `, ${stats.placed} placed or working` : ''}`
-      : 'Students will be listed soon.',
+      : 'No students listed yet',
   );
   const go = add('span', 'bcard__go', `Open ${batch.name}`);
   go.insertAdjacentHTML('beforeend', CHEVRON);

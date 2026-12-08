@@ -38,6 +38,29 @@ export function slowState(text, onRetry) {
   return box;
 }
 
+// Placeholder blocks that hold roughly the final height while data loads. They are hidden from assistive
+// technology; a visually hidden status says "Loading ..." instead. Static: no shimmer in any mode.
+// kind: rows (ruled list rows), tiles (portrait tiles, like the top students), cards (people grid), deck (event cards)
+const SKEL_PARTS = {
+  rows: ['skel__title', 'skel__line', 'skel__line skel__line--short'],
+  tiles: ['skel__photo skel__photo--tile', 'skel__title', 'skel__line skel__line--short'],
+  cards: ['skel__photo skel__photo--card', 'skel__title', 'skel__line skel__line--short'],
+  deck: ['skel__date', 'skel__title', 'skel__line skel__line--short', 'skel__photo skel__photo--deck'],
+};
+export function skeleton(label, kind = 'rows', count = 3) {
+  const wrap = el('div', 'skel');
+  wrap.append(Object.assign(el('p', 'sr-only', `Loading ${label.toLowerCase()}`), { role: 'status' }));
+  const list = el('div', `skel__list skel__list--${kind}`);
+  list.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < count; i++) {
+    const item = el('div', 'skel__item');
+    SKEL_PARTS[kind].forEach((cls) => item.append(el('span', cls)));
+    list.append(item);
+  }
+  wrap.append(list);
+  return wrap;
+}
+
 export function mentorCard(m) {
   const li = el('li', 'mentor');
   li.append(

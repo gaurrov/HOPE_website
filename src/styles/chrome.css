@@ -268,6 +268,8 @@ html:not(.lite) .site-nav__panel:not([hidden]) {
   transform: none;
 }
 .menu__close {
+  width: 48px;
+  height: 48px;
   align-self: flex-end;
   margin-right: calc(var(--s-2) * -1);
 }

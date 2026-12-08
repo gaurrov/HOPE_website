@@ -12,7 +12,7 @@ const teamBox = document.querySelector('.team-body');
 
 function drawMentors(mentors) {
   if (!mentors.length) {
-    mentorsBox.replaceChildren(emptyState('The mentors assigned by the college will be listed here.'));
+    mentorsBox.replaceChildren(emptyState('No mentors have been listed yet.'));
     return;
   }
   const grid = el('ul', 'mentors__grid');
@@ -35,5 +35,5 @@ function drawTeam(team) {
 }
 
 initInner();
-load(mentorsBox, getMentors, drawMentors, 'Mentors');
-load(teamBox, getTeam, drawTeam, 'The team');
+load(mentorsBox, getMentors, drawMentors, 'Mentors', { kind: 'cards', count: 4 });
+load(teamBox, getTeam, drawTeam, 'The team', { count: 0 });

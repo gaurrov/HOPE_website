@@ -9,12 +9,12 @@ const SORTS = [['package', 'Highest package'], ['name', 'Name, A to Z'], ['year'
 const DEFAULTS = { year: '', group: '', company: '', q: '', sort: 'package' };
 
 export async function render(box, { openStudent }) {
-  await load(box, getPlacements, (rows) => draw(box, rows, openStudent), 'Placements');
+  await load(box, getPlacements, (rows) => draw(box, rows, openStudent), 'Placements', { kind: 'cards', count: 6 });
 }
 
 function draw(box, all, openStudent) {
   if (!all.length) {
-    box.replaceChildren(emptyState('Placements will be listed here as offers come in.'));
+    box.replaceChildren(emptyState('No placements have been recorded yet.'));
     return;
   }
   const companies = [...new Set(all.map((s) => s.company.trim()))].sort((a, b) => a.localeCompare(b));

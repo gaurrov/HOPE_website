@@ -17,4 +17,4 @@ function draw(events) {
 }
 
 initInner();
-load(status, getEvents, draw, 'Events');
+load(status, getEvents, draw, 'Events', { kind: 'deck', count: 3 });

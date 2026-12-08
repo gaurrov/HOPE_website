@@ -1,7 +1,7 @@
 // /batches/: every published passing-out year with its two groups, grouped into "In training" and "Passed out".
 import { initInner, batchCard, CHEVRON } from './inner.js';
-import { getBatches, yearsFrom, getBatchStats, settle, TRACKS, batchHref, isInTraining, formatDate } from '../lib/data.js';
-import { emptyState, el, slowState } from '../lib/render.js';
+import { getBatches, yearsFrom, getBatchStats, settle, failureCount, TRACKS, batchHref, isInTraining, formatDate } from '../lib/data.js';
+import { emptyState, el, slowState, skeleton } from '../lib/render.js';
 
 const box = document.querySelector('.years');
 const notice = document.querySelector('.notice');
@@ -9,7 +9,7 @@ const notice = document.querySelector('.notice');
 const countLine = (stats) =>
   stats?.students
     ? `${stats.students} ${stats.students === 1 ? 'student' : 'students'}${stats.placed ? `, ${stats.placed} placed or working` : ''}`
-    : 'Students will be listed soon.';
+    : 'No students listed yet';
 
 // One group of a year: name, dates, description, counts and an open link
 function groupBlock(year, batch, stats) {
@@ -72,7 +72,7 @@ function draw(batches, stats) {
   const passed = years.filter((y) => !isInTraining(y.year));
   if (training.length) parts.push(section('In training', training, stats));
   if (passed.length) parts.push(section('Passed out', passed, stats));
-  if (!parts.length && !loose.length) parts.push(emptyState('Batches will appear here once they are added.'));
+  if (!parts.length && !loose.length) parts.push(emptyState('No batches have been listed yet.'));
   box.replaceChildren(...parts);
   box.removeAttribute('aria-busy');
   box.classList.add('is-ready');
@@ -86,17 +86,23 @@ function draw(batches, stats) {
 let attempt = 0;
 async function start() {
   const mine = ++attempt;
+  box.replaceChildren(skeleton('batches', 'rows', 4));
+  const failedBefore = failureCount();
   const request = getBatches();
   const statsRequest = getBatchStats();
   const { value: batches, timedOut } = await settle(request, 4000);
   if (mine !== attempt) return;
-  if (timedOut) {
-    box.replaceChildren(slowState('Batches are taking longer than usual to load. They will appear here as soon as they arrive.', () => {
-      box.replaceChildren(el('p', 'loading', 'Loading batches'));
+  const failed = failureCount() > failedBefore && (timedOut || !batches?.length);
+  if (timedOut || failed) {
+    box.replaceChildren(slowState(failed ? 'Batches could not be loaded. Check your connection and try again.' : 'Batches are taking longer than usual to load. They will appear here as soon as they arrive.', () => {
       start();
     }));
     box.removeAttribute('aria-busy');
-    request.then(async (late) => mine === attempt && late.length && draw(late, await statsRequest));
+    request.then(async (late) => {
+      if (mine !== attempt) return;
+      if (late.length) draw(late, await statsRequest);
+      else if (failureCount() > failedBefore) box.replaceChildren(slowState('Batches could not be loaded. Check your connection and try again.', start));
+    });
     return;
   }
   if (legacyRedirect(batches)) return;

@@ -143,7 +143,7 @@ export function setupEventDeck(events) {
       : [el('li', 'deck__item deck__item--empty', null)];
     if (!list.length) {
       items[0].append(
-        emptyState(name === 'past' ? 'Past events will be collected here.' : 'No events are scheduled at the moment. New sessions and contests show up here as soon as they are announced.'),
+        emptyState(name === 'past' ? 'No past events have been recorded yet.' : 'No events are scheduled at the moment.'),
       );
     }
     track.replaceChildren(...items);
