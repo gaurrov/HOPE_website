@@ -1,6 +1,6 @@
 // Card builders shared by the public pages. Text goes in via textContent, never innerHTML.
 import { recordFrame } from '../frames.js';
-import { employmentLine, formatPackage } from './data.js';
+import { employmentLine, formatPackage, groupLabel } from './data.js';
 
 export function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -43,7 +43,7 @@ export function mentorCard(m) {
 export function personCard(s, { showBatch = false } = {}) {
   const li = el('li', 'person');
   li.append(recordFrame({ path: s.photo_path, alt: s.full_name, initialsOf: s.full_name }), el('p', 'person__name', s.full_name));
-  if (showBatch && s.batch) li.append(el('p', 'person__batch', s.batch.name));
+  if (showBatch && s.batch) li.append(el('p', 'person__batch', groupLabel(s.batch)));
   const job = employmentLine(s);
   if (job) li.append(el('p', 'person__job', job));
   return li;
@@ -56,7 +56,7 @@ export function placementCard(s) {
   const info = el('div', 'placement__info');
   info.append(el('p', 'placement__name', s.full_name));
   if (s.company) info.append(el('p', 'placement__company', s.company));
-  const extra = [formatPackage(s.package_lpa), s.batch?.name].filter(Boolean).join(', ');
+  const extra = [formatPackage(s.package_lpa), s.batch ? groupLabel(s.batch) : ''].filter(Boolean).join(', ');
   if (extra) info.append(el('p', 'placement__extra', extra));
   li.append(frame, info);
   return li;

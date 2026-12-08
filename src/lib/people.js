@@ -2,7 +2,7 @@
 // student cards, a profile panel, project cards and a placements board. Text always via textContent.
 import gsap from 'gsap';
 import { el, safeUrl, emptyState } from './render.js';
-import { employmentLine, formatPackage } from './data.js';
+import { employmentLine, formatPackage, groupLabel } from './data.js';
 import { recordFrame, fillAllFrames, initials } from '../frames.js';
 
 const lite = () => document.documentElement.classList.contains('lite');
@@ -33,7 +33,7 @@ export function openProfile(s, projects = []) {
   head.append(recordFrame({ path: s.photo_path, alt: s.full_name, className: 'profile__photo', initialsOf: s.full_name }));
   const who = el('div', 'profile__who');
   who.append(el('h3', 'profile__name', s.full_name));
-  who.append(el('p', 'profile__batch', [s.batch?.name, s.is_alumni ? 'Alumni' : 'In training'].filter(Boolean).join(', ')));
+  who.append(el('p', 'profile__batch', [groupLabel(s.batch), s.is_alumni ? 'Alumni' : 'In training'].filter(Boolean).join(', ')));
   head.append(who);
 
   const body = el('div', 'event-panel__content');
@@ -104,7 +104,7 @@ function studentCard(s, showBatch, onOpen) {
   if (s.package_lpa != null) btn.firstChild.append(el('span', 'person__badge', formatPackage(s.package_lpa)));
   if (s.is_featured) btn.firstChild.append(el('span', 'person__star', 'Top placement'));
   btn.append(el('span', 'person__name', s.full_name));
-  if (showBatch && s.batch) btn.append(el('span', 'person__batch', s.batch.name));
+  if (showBatch && s.batch) btn.append(el('span', 'person__batch', groupLabel(s.batch)));
   const job = employmentLine(s);
   btn.append(el('span', job ? 'person__job' : 'person__job person__job--none', job || (s.is_alumni ? 'Alumni' : 'In training')));
   if (s.skills?.length) btn.append(tags(s.skills, 'tags tags--small', 3));
@@ -121,7 +121,7 @@ function studentRow(s, showBatch, onOpen) {
   btn.append(
     recordFrame({ path: s.photo_path, alt: '', className: 'row__avatar', initialsOf: s.full_name }),
     el('span', 'row__name', s.full_name),
-    el('span', 'row__batch', showBatch ? s.batch?.name || '' : (s.skills || []).slice(0, 3).join(', ')),
+    el('span', 'row__batch', showBatch ? groupLabel(s.batch) : (s.skills || []).slice(0, 3).join(', ')),
     el('span', 'row__job', employmentLine(s) || (s.is_alumni ? 'Alumni' : 'In training')),
     el('span', 'row__package', formatPackage(s.package_lpa)),
   );

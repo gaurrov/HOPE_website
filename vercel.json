@@ -8,7 +8,9 @@
   },
   "rewrites": [
     { "source": "/batches/:slug/", "destination": "/batches/view/index.html" },
-    { "source": "/batches/:slug", "destination": "/batches/view/index.html" }
+    { "source": "/batches/:slug", "destination": "/batches/view/index.html" },
+    { "source": "/achievements/:slug/", "destination": "/achievements/view/index.html" },
+    { "source": "/achievements/:slug", "destination": "/achievements/view/index.html" }
   ],
   "headers": [
     {

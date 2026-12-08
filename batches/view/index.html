@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- One page for every batch: /batches/elite/, /batches/batch-2/ and any batch added later all load this file -->
+    <!-- One page for every year: /batches/2027/ and the old /batches/elite/ style links all load this file -->
     <title>Batch | HOPE</title>
-    <meta name="description" content="A HOPE batch: its students, the projects they built and where they were placed." />
+    <meta name="description" content="A HOPE batch year: its two groups, their students, the projects they built and where they were placed." />
     <!--@include head-->
   </head>
   <body>
@@ -16,35 +16,45 @@
     <main id="main" class="page">
       <a class="crumb" href="/batches/"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All batches</a>
       <h1 class="page__title">Batch</h1>
-      <section class="bhero bhero--page is-pending" aria-live="polite">
-        <div class="bhero__text">
-          <p class="bhero__dates"></p>
-          <p class="bhero__desc"></p>
-        </div>
-        <dl class="stats stats--batch">
-          <div class="stat"><dt>Students</dt><dd data-stat="students">0</dd></div>
-          <div class="stat"><dt>Placed or working</dt><dd data-stat="placed">0</dd></div>
-          <div class="stat"><dt>Top package</dt><dd data-stat="top" data-suffix=" LPA">0</dd></div>
-          <div class="stat"><dt>Projects</dt><dd data-stat="projects">0</dd></div>
-        </dl>
-      </section>
 
-      <div class="batch-body is-pending">
-        <div class="ptabs" role="tablist" aria-label="Batch details">
-          <button class="ptab" role="tab" id="ptab-students" aria-controls="panel-students" aria-selected="true" data-tab="students" type="button">Students</button>
-          <button class="ptab" role="tab" id="ptab-projects" aria-controls="panel-projects" aria-selected="false" data-tab="projects" type="button">Projects</button>
-          <button class="ptab" role="tab" id="ptab-placements" aria-controls="panel-placements" aria-selected="false" data-tab="placements" type="button">Placements</button>
-        </div>
-
-        <section class="ppanel" id="panel-students" role="tabpanel" aria-labelledby="ptab-students"></section>
-        <section class="ppanel ppanel--projects" id="panel-projects" role="tabpanel" aria-labelledby="ptab-projects" hidden></section>
-        <section class="ppanel" id="panel-placements" role="tabpanel" aria-labelledby="ptab-placements" hidden></section>
+      <div class="yhead is-pending">
+        <p class="yhead__status"></p>
+        <nav class="yhead__years" aria-label="Other years" hidden></nav>
       </div>
 
-      <section class="others" aria-labelledby="others-title" hidden>
-        <h2 class="others__title" id="others-title">Other batches</h2>
-        <div class="bcards"></div>
-      </section>
+      <div class="notfound" hidden>
+        <p class="notfound__text"></p>
+        <ul class="notfound__links"></ul>
+      </div>
+
+      <div class="year-body is-pending" hidden>
+        <div class="gswitch" role="group" aria-label="Group"></div>
+        <div class="gsum"></div>
+
+        <div class="gdetail">
+          <p class="gdetail__text" hidden></p>
+          <dl class="stats stats--batch">
+            <div class="stat"><dt>Students</dt><dd data-stat="students">0</dd></div>
+            <div class="stat"><dt>Placed or working</dt><dd data-stat="placed">0</dd></div>
+            <div class="stat"><dt>Top package</dt><dd data-stat="top" data-suffix=" LPA">0</dd></div>
+            <div class="stat"><dt>Projects</dt><dd data-stat="projects">0</dd></div>
+          </dl>
+
+          <div class="gtabs">
+            <div class="ptabs" role="tablist" aria-label="Group details">
+              <button class="ptab" role="tab" id="ptab-students" aria-controls="panel-students" aria-selected="true" data-tab="students" type="button">Students</button>
+              <button class="ptab" role="tab" id="ptab-projects" aria-controls="panel-projects" aria-selected="false" data-tab="projects" type="button">Projects</button>
+              <button class="ptab" role="tab" id="ptab-placements" aria-controls="panel-placements" aria-selected="false" data-tab="placements" type="button">Placements</button>
+              <button class="ptab" role="tab" id="ptab-achievements" aria-controls="panel-achievements" aria-selected="false" data-tab="achievements" type="button">Achievements</button>
+            </div>
+
+            <section class="ppanel" id="panel-students" role="tabpanel" aria-labelledby="ptab-students"></section>
+            <section class="ppanel ppanel--projects" id="panel-projects" role="tabpanel" aria-labelledby="ptab-projects" hidden></section>
+            <section class="ppanel" id="panel-placements" role="tabpanel" aria-labelledby="ptab-placements" hidden></section>
+            <section class="ppanel" id="panel-achievements" role="tabpanel" aria-labelledby="ptab-achievements" hidden></section>
+          </div>
+        </div>
+      </div>
     </main>
 
     <!--@include footer-->

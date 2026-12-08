@@ -5,10 +5,31 @@
       <span class="site-head__sub">St. Joseph's College of Engineering</span>
     </a>
     <nav class="site-nav" aria-label="Pages">
-      <a href="/" data-nav="home">Home</a>
-      <a href="/batches/" data-nav="batches">Batches</a>
-      <a href="/companies/" data-nav="companies">Companies</a>
-      <a href="/alumni/" data-nav="alumni">Alumni</a>
+      <ul class="site-nav__list">
+        <li class="site-nav__item" data-dropdown>
+          <button class="site-nav__trigger" type="button" aria-expanded="false" aria-controls="nav-batches" data-nav="batches">Batches <svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="site-nav__panel site-nav__panel--years" id="nav-batches" hidden>
+            <ul class="navlist" data-years>
+              <li><a href="/batches/">All batches</a></li>
+            </ul>
+          </div>
+        </li>
+        <li class="site-nav__item" data-dropdown>
+          <button class="site-nav__trigger" type="button" aria-expanded="false" aria-controls="nav-achievements" data-nav="achievements">Achievements <svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="site-nav__panel site-nav__panel--cats" id="nav-achievements" hidden>
+            <ul class="navlist">
+              <li><a href="/achievements/competitive-programming/">Competitive programming</a></li>
+              <li><a href="/achievements/placements/">Placements</a></li>
+              <li><a href="/achievements/hackathons/">Hackathons</a></li>
+              <li><a href="/achievements/certifications/">Certifications</a></li>
+              <li class="navlist__all"><a href="/achievements/">All achievements</a></li>
+            </ul>
+          </div>
+        </li>
+        <li class="site-nav__item"><a class="site-nav__link" href="/mentors/" data-nav="mentors">Mentors</a></li>
+        <li class="site-nav__item"><a class="site-nav__link" href="/alumni/" data-nav="alumni">Alumni</a></li>
+        <li class="site-nav__item"><a class="site-nav__link" href="/events/" data-nav="events">Events</a></li>
+      </ul>
     </nav>
     <div class="site-head__tools">
       <button class="icon-btn theme-btn" type="button" aria-label="Switch to dark theme">
@@ -29,17 +50,25 @@
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
     <ul class="menu__pages">
-      <li><a href="/" data-nav="home">Home</a></li>
-      <li><a href="/batches/" data-nav="batches">Batches</a></li>
-      <li><a href="/companies/" data-nav="companies">Companies</a></li>
+      <li class="menu__group" data-section="batches">
+        <button class="menu__acc" type="button" aria-expanded="false" aria-controls="menu-batches">Batches <svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <ul class="menu__sub" id="menu-batches" data-years hidden>
+          <li><a href="/batches/">All batches</a></li>
+        </ul>
+      </li>
+      <li class="menu__group" data-section="achievements">
+        <button class="menu__acc" type="button" aria-expanded="false" aria-controls="menu-achievements">Achievements <svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <ul class="menu__sub" id="menu-achievements" hidden>
+          <li><a href="/achievements/competitive-programming/">Competitive programming</a></li>
+          <li><a href="/achievements/placements/">Placements</a></li>
+          <li><a href="/achievements/hackathons/">Hackathons</a></li>
+          <li><a href="/achievements/certifications/">Certifications</a></li>
+          <li><a href="/achievements/">All achievements</a></li>
+        </ul>
+      </li>
+      <li><a href="/mentors/" data-nav="mentors">Mentors</a></li>
       <li><a href="/alumni/" data-nav="alumni">Alumni</a></li>
-    </ul>
-    <p class="menu__label">On the home page</p>
-    <ul class="menu__more">
-      <li><a href="/#tracks">Programme</a></li>
-      <li><a href="/#events">Events</a></li>
-      <li><a href="/#mentors">Mentors</a></li>
-      <li><a href="/#faq">Questions</a></li>
+      <li><a href="/events/" data-nav="events">Events</a></li>
     </ul>
     <a class="menu__mail" href="mailto:%CONTACT_EMAIL%">%CONTACT_EMAIL%</a>
   </nav>

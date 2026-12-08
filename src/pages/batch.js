@@ -1,108 +1,289 @@
-// One batch's own page: /batches/<slug>/ (e.g. /batches/elite/). The slug comes from the address.
-import { initInner, batchCard } from './inner.js';
-import { getBatches, getBatchStats, getStudents, getProjects, formatDate, withTimeout } from '../lib/data.js';
-import { emptyState } from '../lib/render.js';
+// One batch year: /batches/2027/ with its two groups (HOPE Elite, HOPE Batch 2), chosen with ?group=.
+// Old links (/batches/elite/, /batches/view/?b=elite) are resolved to their year and group first.
+import { initInner } from './inner.js';
+import {
+  getBatches, yearsFrom, getBatchStats, getStudents, getProjects, getAchievements,
+  TRACKS, trackLabel, statusLabel, batchHref, formatDate, withTimeout,
+} from '../lib/data.js';
+import { el } from '../lib/render.js';
 import { peopleBrowser, projectCards, placementsBoard } from '../lib/people.js';
+import { achievementList } from '../lib/achievements.js';
+import { markNavCurrent } from '../modules/chrome.js';
 
-const title = document.querySelector('.page__title');
-const dates = document.querySelector('.bhero__dates');
-const desc = document.querySelector('.bhero__desc');
+const $ = (sel) => document.querySelector(sel);
+const title = $('.page__title');
 const tabs = [...document.querySelectorAll('.ptab')];
-const panels = {
-  students: document.getElementById('panel-students'),
-  projects: document.getElementById('panel-projects'),
-  placements: document.getElementById('panel-placements'),
-};
+const panels = Object.fromEntries(tabs.map((t) => [t.dataset.tab, document.getElementById(`panel-${t.dataset.tab}`)]));
+const TAB_NAMES = tabs.map((t) => t.dataset.tab);
+const TRACK_KEYS = Object.keys(TRACKS);
 
 const params = new URLSearchParams(location.search);
-const slug = location.pathname.match(/^\/batches\/([^/]+)\/?$/)?.[1];
-const wanted = slug && slug !== 'view' ? decodeURIComponent(slug).toLowerCase() : params.get('b');
+const seg = location.pathname.match(/^\/batches\/([^/]+)\/?$/)?.[1];
+const wanted = decodeURIComponent(seg && seg !== 'view' ? seg : params.get('b') || '').toLowerCase();
 
-// Write the final figure (or a dash when there is none)
 function setStat(name, value) {
   const dd = document.querySelector(`[data-stat="${name}"]`);
   dd.textContent = value == null ? '-' : `${value}${dd.dataset.suffix || ''}`;
 }
 
-function showTab(name) {
-  tabs.forEach((t) => {
-    const on = t.dataset.tab === name;
-    t.setAttribute('aria-selected', String(on));
-    t.tabIndex = on ? 0 : -1;
-    panels[t.dataset.tab].hidden = !on;
-  });
+function setUrl(mutate) {
   const url = new URL(location.href);
-  if (name === 'students') url.searchParams.delete('tab');
-  else url.searchParams.set('tab', name);
+  mutate(url.searchParams);
   history.replaceState(null, '', url);
 }
 
-function notFound(batches) {
-  title.textContent = 'No batch here';
+// Per-group data is fetched once, when the group is first shown
+const loaded = new Map();
+function loadGroup(batch) {
+  if (!loaded.has(batch.id)) {
+    loaded.set(
+      batch.id,
+      Promise.all([
+        withTimeout(getStudents(batch.id), []),
+        withTimeout(getProjects(batch.id), []),
+        withTimeout(getAchievements({ batchId: batch.id }), []),
+      ]).then(([students, projects, achievements]) => ({ students, projects, achievements })),
+    );
+  }
+  return loaded.get(batch.id);
+}
+
+function notFound(message, years) {
   document.title = 'Batch not found | HOPE';
-  dates.textContent = batches.length ? 'There is no HOPE batch at this address. Pick one of the batches below.' : '';
-  document.querySelector('.stats').hidden = true;
-  desc.textContent = '';
-  document.querySelector('.batch-body').hidden = true;
-  return batches;
+  title.textContent = 'No batch here';
+  $('.yhead').hidden = true;
+  $('.year-body').hidden = true;
+  $('.notfound__text').textContent = message;
+  const links = $('.notfound__links');
+  const add = (href, text) => {
+    const li = el('li');
+    const a = el('a', '', text);
+    a.href = href;
+    li.append(a);
+    links.append(li);
+  };
+  years.forEach((y) => add(`/batches/${y.year}/`, `${y.year} batch`));
+  add('/batches/', 'All batches');
+  $('.notfound').hidden = false;
+}
+
+// ---------- A year ----------
+function showYear(year, years, batches, { standalone = false } = {}) {
+  const groups = Object.fromEntries(batches.map((b) => [b.track || b.slug, b]));
+  const keys = standalone ? [batches[0].slug] : TRACK_KEYS;
+  const first = keys.find((k) => groups[k]);
+  const asked = params.get('group');
+  let current = standalone ? first : TRACKS[asked] ? asked : groups.elite ? 'elite' : first;
+  let token = 0;
+  let currentTab = params.get('tab');
+
+  const head = $('.yhead');
+  const body = $('.year-body');
+  const switchBox = $('.gswitch');
+  const sumBox = $('.gsum');
+  const stats = {};
+
+  if (standalone) {
+    title.textContent = batches[0].name;
+    head.querySelector('.yhead__status').textContent = [formatDate(batches[0].starts_on), formatDate(batches[0].ends_on)].filter(Boolean).join(' to ');
+    switchBox.hidden = true;
+    sumBox.hidden = true;
+  } else {
+    title.textContent = `${year} batch`;
+    head.querySelector('.yhead__status').replaceChildren(el('span', 'status', statusLabel(year)), ` · Passing-out year ${year}`);
+    const i = years.findIndex((y) => y.year === year);
+    const nav = $('.yhead__years');
+    const link = (y, label) => {
+      const a = el('a', '', `${label}: ${y.year}`);
+      a.href = `/batches/${y.year}/`;
+      return a;
+    };
+    nav.replaceChildren(...[years[i - 1] && link(years[i - 1], 'Earlier'), years[i + 1] && link(years[i + 1], 'Later')].filter(Boolean));
+    nav.hidden = !nav.children.length;
+  }
+
+  // Group switch (links) and the two summary blocks, which switch the group too
+  const switchLinks = [];
+  const sumBlocks = [];
+  if (!standalone) {
+    TRACK_KEYS.forEach((k) => {
+      const b = groups[k];
+      if (b) {
+        const a = el('a', 'gswitch__item', TRACKS[k]);
+        a.href = batchHref(b);
+        a.dataset.group = k;
+        switchLinks.push(a);
+        const block = el('a', 'gblock');
+        block.href = batchHref(b);
+        block.dataset.group = k;
+        block.append(el('h2', 'gblock__name', TRACKS[k]));
+        const when = [formatDate(b.starts_on), formatDate(b.ends_on)].filter(Boolean).join(' to ');
+        if (when) block.append(el('p', 'gblock__dates', when));
+        if (b.description) block.append(el('p', 'gblock__desc', b.description));
+        const meta = el('p', 'gblock__meta', '');
+        block.append(meta);
+        sumBlocks.push(block);
+        getBatchStats().then((all) => {
+          const s = all[b.id];
+          meta.textContent = s?.students ? `${s.students} ${s.students === 1 ? 'student' : 'students'}${s.placed ? `, ${s.placed} placed or working` : ''}` : 'Students will be listed soon.';
+          stats[k] = s;
+        });
+      } else {
+        const off = el('span', 'gswitch__item gswitch__item--off', `${TRACKS[k]}, not published`);
+        off.setAttribute('aria-disabled', 'true');
+        switchLinks.push(off);
+        sumBlocks.push(el('p', 'gblock gblock--missing', `${TRACKS[k]} for ${year} has not been published yet.`));
+      }
+    });
+    switchBox.replaceChildren(...switchLinks);
+    sumBox.replaceChildren(...sumBlocks);
+    body.addEventListener('click', (e) => {
+      const a = e.target.closest('a[data-group]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      choose(a.dataset.group);
+    });
+  }
+
+  tabs.forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
+  $('.ptabs').addEventListener('keydown', (e) => {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+    const to = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+    tabs[to].focus();
+    showTab(tabs[to].dataset.tab);
+  });
+
+  function showTab(name) {
+    currentTab = name;
+    tabs.forEach((t) => {
+      const on = t.dataset.tab === name;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      panels[t.dataset.tab].hidden = !on;
+    });
+    setUrl((q) => (name === 'students' ? q.delete('tab') : q.set('tab', name)));
+  }
+
+  function markCurrent() {
+    [...switchLinks, ...sumBlocks].forEach((n) => {
+      if (!n.dataset.group) return;
+      const on = n.dataset.group === current;
+      n.classList.toggle('is-current', on);
+      if (on) n.setAttribute('aria-current', 'true');
+      else n.removeAttribute('aria-current');
+    });
+  }
+
+  function choose(key) {
+    if (key === current) return;
+    current = key;
+    document.querySelectorAll('dialog.profile').forEach((d) => d.close());
+    setUrl((q) => {
+      q.delete('student');
+      q.set('group', key);
+    });
+    render();
+  }
+
+  async function render() {
+    const mine = ++token;
+    const batch = groups[current];
+    markCurrent();
+    const label = batch ? (standalone ? batch.name : `${year} batch, ${TRACKS[current]}`) : `${year} batch`;
+    document.title = `${label} | HOPE`;
+    const text = $('.gdetail__text');
+    const bodyStats = $('.stats--batch');
+    const tabsWrap = $('.gtabs');
+    if (!batch) {
+      text.textContent = `${trackLabel(current) || 'This group'} for ${year} has not been published yet.`;
+      text.hidden = false;
+      bodyStats.hidden = true;
+      tabsWrap.hidden = true;
+      return;
+    }
+    text.hidden = true;
+    bodyStats.hidden = false;
+    tabsWrap.hidden = false;
+    document.querySelectorAll('[data-stat]').forEach((dd) => (dd.textContent = '...'));
+    const { students, projects, achievements } = await loadGroup(batch);
+    if (mine !== token) return;
+    const placed = students.filter((s) => s.company);
+    const top = Math.max(...placed.map((s) => Number(s.package_lpa) || 0), 0);
+    setStat('students', students.length);
+    setStat('placed', placed.length);
+    setStat('top', top || null);
+    setStat('projects', projects.length);
+
+    // A group with no students has nothing to browse: one sentence and no tabs
+    if (!students.length) {
+      text.textContent = 'Students for this group will be listed here soon.';
+      text.hidden = false;
+      tabsWrap.hidden = true;
+      return;
+    }
+    const browser = peopleBrowser(panels.students, { emptyText: '' });
+    const openById = (id) => {
+      const s = students.find((x) => x.id === id);
+      if (s) browser.open(s);
+    };
+    projectCards(panels.projects, projects, openById);
+    placementsBoard(panels.placements, students, (s) => browser.open(s));
+    achievementList(panels.achievements, achievements, openById);
+    browser.set(students, projects);
+    const tab = currentTab;
+    showTab(TAB_NAMES.includes(tab) ? tab : 'students');
+  }
+
+  head.classList.remove('is-pending');
+  body.classList.remove('is-pending');
+  body.hidden = false;
+  return (async () => {
+    // A deep link to a student of the other group switches to that group first
+    const student = params.get('student');
+    if (student && !standalone) {
+      const lists = await Promise.all(batches.map(async (b) => [b, (await loadGroup(b)).students]));
+      const owner = lists.find(([, s]) => s.some((x) => x.id === student));
+      if (owner) current = owner[0].track;
+    }
+    if (!standalone) setUrl((q) => (groups[current] ? q.set('group', current) : null));
+    markNavCurrent();
+    await render();
+  })();
 }
 
 async function start() {
-  const [batches, stats] = await Promise.all([withTimeout(getBatches(), []), withTimeout(getBatchStats(), {})]);
-  const batch = batches.find((b) => b.slug === wanted);
-
-  // The details were invisible (but laid out) until now, so filling them in moves nothing on screen
-  const others = batch ? batches.filter((b) => b.id !== batch.id) : notFound(batches);
-  if (batch) {
-    title.textContent = batch.name;
-    document.title = `${batch.name} | HOPE`;
-    dates.textContent = [formatDate(batch.starts_on), formatDate(batch.ends_on)].filter(Boolean).join(' to ');
-    desc.textContent = batch.description || '';
-  }
-  if (!batch && !others.length) {
-    document.querySelector('.page__title').after(emptyState('Batches will appear here once they are added.'));
-  }
+  const batches = await withTimeout(getBatches(), [], 4500);
+  const years = yearsFrom(batches);
   document.querySelectorAll('.is-pending').forEach((n) => n.classList.remove('is-pending'));
-  // "Other batches" is unhidden last so it doesn't jump down while the students load
-  const showOthers = () => {
-    if (!others.length) return;
-    const box = document.querySelector('.others');
-    if (!batch) box.querySelector('.others__title').textContent = 'HOPE batches';
-    box.querySelector('.bcards').replaceChildren(...others.map((b) => batchCard(b, stats[b.id])));
-    box.hidden = false;
-  };
-  if (!batch) return showOthers();
+  if (!batches.length) {
+    notFound('Batches will appear here once they are added.', []);
+    title.textContent = 'Batches';
+    document.title = 'Batches | HOPE';
+    return;
+  }
 
-  tabs.forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
-  document.querySelector('.ptabs').addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
-    const to = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-    to.focus();
-    showTab(to.dataset.tab);
-  });
+  // 1. a four-digit year
+  if (/^\d{4}$/.test(wanted)) {
+    const year = Number(wanted);
+    const inYear = batches.filter((b) => b.year === year && TRACKS[b.track]);
+    if (!inYear.length) return notFound(`There is no HOPE batch for ${year}.`, years);
+    return showYear(year, years, inYear);
+  }
 
-  document.querySelectorAll('[data-stat]').forEach((dd) => (dd.textContent = '...'));
-  const [students, projects] = await Promise.all([withTimeout(getStudents(batch.id), []), withTimeout(getProjects(batch.id), [])]);
-  const placed = students.filter((s) => s.company);
-  const top = Math.max(...placed.map((s) => Number(s.package_lpa) || 0), 0);
-  setStat('students', students.length);
-  setStat('placed', placed.length);
-  setStat('top', top || null);
-  setStat('projects', projects.length);
+  // 2. an old slug: send it to its year and group, keeping the tab and student
+  const legacy = batches.find((b) => b.slug === wanted);
+  if (legacy?.year && TRACKS[legacy.track]) {
+    history.replaceState(null, '', batchHref(legacy, { tab: params.get('tab'), student: params.get('student') }));
+    params.set('group', legacy.track);
+    const inYear = batches.filter((b) => b.year === legacy.year && TRACKS[b.track]);
+    return showYear(legacy.year, years, inYear);
+  }
+  // A batch with no year or group keeps its own page
+  if (legacy) return showYear(null, years, [legacy], { standalone: true });
 
-  // With no students there is nothing to search: one sentence, no controls above it
-  const browser = students.length ? peopleBrowser(panels.students, { emptyText: '' }) : null;
-  if (browser) browser.set(students, projects);
-  else panels.students.replaceChildren(emptyState('Students for this batch will be listed here soon.'));
-  const openById = (id) => {
-    const s = students.find((x) => x.id === id);
-    if (s) browser?.open(s);
-  };
-  projectCards(panels.projects, projects, openById);
-  placementsBoard(panels.placements, students, (s) => browser?.open(s));
-  showTab(['projects', 'placements'].includes(params.get('tab')) ? params.get('tab') : 'students');
-  showOthers();
+  notFound(wanted ? `There is no HOPE batch called ${wanted}.` : 'There is no HOPE batch at this address.', years);
 }
 
 initInner();

@@ -6,7 +6,7 @@ import '../styles/chrome.css';
 import '../styles/pages.css';
 
 import { setupChrome } from '../modules/chrome.js';
-import { formatDate } from '../lib/data.js';
+import { formatDate, batchHref } from '../lib/data.js';
 
 export const isLite = () => document.documentElement.classList.contains('lite');
 
@@ -29,14 +29,14 @@ export function renderChips(box, items, onPick) {
   return (value) => buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(items[i].value === value)));
 }
 
-const CHEVRON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+export const CHEVRON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // Link card for one batch: name, dates, description, counts and an open link.
 // Used on /batches/ and in "Other batches" on each batch page.
 export function batchCard(batch, stats = { students: 0, placed: 0 }) {
   const a = document.createElement('a');
   a.className = 'bcard';
-  a.href = `/batches/${batch.slug}/`;
+  a.href = batchHref(batch);
   const add = (tag, cls, text) => {
     const n = document.createElement(tag);
     n.className = cls;

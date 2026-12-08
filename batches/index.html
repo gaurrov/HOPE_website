@@ -4,19 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Batches | HOPE</title>
-    <meta name="description" content="HOPE Elite and HOPE Batch 2: the students in each batch, the projects they built and where they were placed." />
+    <meta name="description" content="HOPE batches by passing-out year, each with two groups: the students, the projects they built and where they were placed." />
     <!--@include head-->
-    <script>
-      // Old links like /batches/?b=elite now live at /batches/elite/
-      (function () {
-        var q = new URLSearchParams(location.search);
-        var b = q.get('b');
-        if (!b) return;
-        q.delete('b');
-        var rest = q.toString();
-        location.replace('/batches/' + encodeURIComponent(b) + '/' + (rest ? '?' + rest : '') + location.hash);
-      })();
-    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -26,9 +15,15 @@
     <main id="main" class="page page--batches">
       <p class="page__eyebrow">The programme</p>
       <h1 class="page__title">Batches</h1>
-      <p class="page__lead">Each HOPE batch is selected by the college and trains together for a full programme. Open a batch to see its students, what they built and where they were placed.</p>
+      <p class="page__lead">Batches are grouped by the year their students pass out, and each year has two groups. Open a year to see its students, what they built and where they were placed.</p>
 
-      <div class="bcards bcards--all"></div>
+      <p class="notice" role="status" hidden></p>
+      <div class="years" aria-busy="true"></div>
+
+      <section class="others" aria-labelledby="others-title" hidden>
+        <h2 class="others__title" id="others-title">Other batches</h2>
+        <div class="bcards"></div>
+      </section>
 
       <section class="how" aria-labelledby="how-title">
         <h2 id="how-title">How a batch runs</h2>

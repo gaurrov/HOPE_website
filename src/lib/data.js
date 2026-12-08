@@ -49,10 +49,62 @@ function withStandIns(rows, field, kind) {
 const studentPhotos = (rows) => withStandIns(rows, 'photo_path', 'student');
 
 const STUDENT_COLUMNS =
-  'id, full_name, photo_path, is_sample, employment, company, package_lpa, skills, certifications, is_alumni, is_featured, batch:batches(id, slug, name)';
+  'id, full_name, photo_path, is_sample, employment, company, package_lpa, skills, certifications, is_alumni, is_featured, leetcode_rating, codeforces_rating, codechef_rating, batch:batches(id, slug, name, year, track)';
 
-export const getBatches = () =>
-  run(supabase?.from('batches').select('id, slug, name, description, starts_on, ends_on').order('sort_order').order('name'));
+// ---------- Batches by passing-out year and group ----------
+// Labels for the two groups a year can have. The database stores only the track key.
+export const TRACKS = { elite: 'HOPE Elite', 'batch-2': 'HOPE Batch 2' };
+const TRACK_ORDER = Object.keys(TRACKS);
+export const trackLabel = (track) => TRACKS[track] || '';
+
+// The passing-out year of the batch that is training now: from July the next calendar year, before that this year.
+// Computed from today's date in India, never hard-coded.
+export function currentPassingYear(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: 'numeric' }).formatToParts(date);
+  const year = Number(parts.find((p) => p.type === 'year').value);
+  const month = Number(parts.find((p) => p.type === 'month').value);
+  return month >= 7 ? year + 1 : year;
+}
+export const isInTraining = (year) => year >= currentPassingYear();
+export const statusLabel = (year) => (isInTraining(year) ? 'In training' : 'Passed out');
+
+// "2027 · HOPE Elite", or the batch's own name when it has no year and group
+export const groupLabel = (batch) => (batch?.year && TRACKS[batch.track] ? `${batch.year} · ${TRACKS[batch.track]}` : batch?.name || '');
+
+// /batches/2027/?group=elite, or /batches/<slug>/ for a batch without a year and group. `extra` adds query values (tab, student).
+export function batchHref(batch, extra = {}) {
+  const hasYear = batch.year && TRACKS[batch.track];
+  const q = new URLSearchParams();
+  if (hasYear) q.set('group', batch.track);
+  Object.entries(extra).forEach(([k, v]) => v && q.set(k, v));
+  const query = q.toString();
+  return `${hasYear ? `/batches/${batch.year}/` : `/batches/${batch.slug}/`}${query ? `?${query}` : ''}`;
+}
+
+const trackRank = (t) => (TRACK_ORDER.includes(t) ? TRACK_ORDER.indexOf(t) : TRACK_ORDER.length);
+let batchesRequest;
+// One request per page load, shared by the navigation, the page and the home sections
+export function getBatches() {
+  batchesRequest ??= run(
+    supabase?.from('batches').select('id, slug, name, description, starts_on, ends_on, year, track, is_sample').order('sort_order').order('name'),
+  ).then((rows) => {
+    if (!rows.length) batchesRequest = undefined; // a failed or empty answer may be retried
+    return [...rows].sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999) || trackRank(a.track) - trackRank(b.track));
+  });
+  return batchesRequest;
+}
+
+// [{ year, groups: [batch...], status }] ascending from a batch list; batches without a year and group are left out
+export function yearsFrom(batches) {
+  const years = new Map();
+  batches.forEach((b) => {
+    if (!b.year || !TRACKS[b.track]) return;
+    if (!years.has(b.year)) years.set(b.year, []);
+    years.get(b.year).push(b);
+  });
+  return [...years.entries()].sort((a, b) => a[0] - b[0]).map(([year, groups]) => ({ year, groups, status: statusLabel(year) }));
+}
+export const getBatchYears = async () => yearsFrom(await getBatches());
 
 export const getStudents = async (batchId) =>
   studentPhotos(await run(supabase?.from('students').select(STUDENT_COLUMNS).eq('batch_id', batchId).order('full_name')));
@@ -76,7 +128,12 @@ export const getFeatured = async () =>
 export const getTeam = () => run(supabase?.rpc('get_team'));
 
 // { batchId: { students, placed } } from public student rows
-export async function getBatchStats() {
+let statsRequest;
+export function getBatchStats() {
+  statsRequest ??= loadBatchStats();
+  return statsRequest;
+}
+async function loadBatchStats() {
   const rows = await run(supabase?.from('students').select('batch_id, company'));
   const stats = {};
   rows.forEach((r) => {
@@ -86,6 +143,19 @@ export async function getBatchStats() {
     if (r.company) stats[r.batch_id].placed++;
   });
   return stats;
+}
+
+// Contest and hackathon results; limit to a category and/or one batch
+export async function getAchievements({ category, batchId } = {}) {
+  let q = supabase
+    ?.from('achievements')
+    .select(
+      'id, category, title, organiser, result, position, achieved_on, team_name, summary, url, image_path, is_featured, is_sample, batch:batches(id, slug, name, year, track), members:achievement_members(role, student:students(id, full_name, photo_path, is_sample, batch:batches(year, track)))',
+    )
+    .order('achieved_on', { ascending: false, nullsFirst: false });
+  if (q && category) q = q.eq('category', category);
+  if (q && batchId) q = q.eq('batch_id', batchId);
+  return run(q);
 }
 
 // Projects with their team members; pass a batch id to limit to one batch
